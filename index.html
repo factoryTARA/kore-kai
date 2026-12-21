@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>これ、買い？</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#c4552b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#faf6f1; --card:#ffffff; --ink:#2b2622; --muted:#8a7f74;
+    --accent:#c4552b; --accent-soft:#fbe9df; --ok:#1d7a4f; --ok-soft:#e2f3ea;
+    --warn:#9a6a00; --warn-soft:#fdf0d3; --line:#e7ddd2; --radius:14px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{margin:0; font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink);}
+  .wrap{max-width:640px; margin:0 auto; padding:14px 14px 90px;}
+  header{display:flex; align-items:baseline; justify-content:space-between; margin:4px 2px 12px;}
+  header h1{font-size:21px; margin:0;}
+  header .ver{font-size:11px; color:var(--muted);}
+  h2{font-size:14px; color:var(--muted); margin:20px 2px 8px; letter-spacing:.04em;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px; margin-bottom:10px;}
+  .mustbuy{border:2px solid var(--accent); background:#fff8f4;}
+  .mustbuy .ttl{font-weight:700; color:var(--accent); font-size:15px; margin-bottom:6px;}
+  .chiprow{display:flex; flex-wrap:wrap; gap:8px;}
+  .jumpchip{font-family:inherit; color:var(--muted); background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 11px; font-size:13px; cursor:pointer;}
+  .chip{font-family:inherit; color:var(--ink); background:var(--accent-soft); border:1px solid #f0c9b4; border-radius:999px; padding:7px 12px; font-size:14px; cursor:pointer;}
+  .empty{color:var(--muted); font-size:13px;}
+  .catgrid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .cat{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px 12px; font-size:16px; font-weight:600; cursor:pointer; text-align:center;}
+  .cat small{display:block; font-weight:400; color:var(--muted); font-size:12px; margin-top:4px;}
+  .itemrow.lastone{background:#e3ecf7; border-color:#a9c3e0;}
+  .itemrow{display:flex; justify-content:space-between; align-items:center; gap:8px; cursor:pointer;}
+  .itemrow .nm{font-size:16px; font-weight:600;}
+  .itemrow .sub{font-size:12px; color:var(--muted); margin-top:2px;}
+  .minprice{text-align:right; white-space:nowrap;}
+  .minprice .p{font-size:17px; font-weight:700;}
+  .minprice .u{font-size:11px; color:var(--muted);}
+  .badge{display:inline-block; font-size:11px; border-radius:6px; padding:2px 7px; margin-right:5px; background:#efe9e2; color:#6d6156;}
+  .badge.bought{background:var(--ok-soft); color:var(--ok);}
+  .badge.seen{background:var(--warn-soft); color:var(--warn);}
+  .badge.last{background:#d3e2f2; color:#2f5d8a; font-weight:700;}
+  .badge.low{background:var(--ok-soft); color:var(--ok); font-weight:700;}
+  button{font-family:inherit; cursor:pointer;}
+  .btn{display:block; width:100%; border:none; border-radius:12px; padding:14px; font-size:16px; font-weight:700; background:var(--accent); color:#fff; margin:10px 0;}
+  .btn.sub{background:#efe9e2; color:var(--ink);}
+  .btn.ghost{background:transparent; color:var(--muted); font-weight:400; font-size:13px; padding:8px;}
+  .back{background:none; border:none; font-size:15px; color:var(--accent); padding:6px 0; font-weight:600;}
+  .bigprice{font-size:30px; font-weight:800;}
+  .bigprice small{font-size:14px; font-weight:400; color:var(--muted);}
+  table{width:100%; border-collapse:collapse; font-size:14px;}
+  td,th{padding:7px 4px; border-bottom:1px solid var(--line); text-align:left;}
+  td.r,th.r{text-align:right;}
+  .hist{font-size:14px;}
+  .hist .row{display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line);}
+  .hist .row:last-child{border-bottom:none;}
+  .shoprow{display:flex; align-items:center; gap:9px; padding:8px 0; border-bottom:1px solid var(--line);}
+  .shoprow:last-child{border-bottom:none;}
+  .shoprow .txt{flex:1; font-size:15px;}
+  .shoprow input[type=checkbox]{width:22px; height:22px; accent-color:var(--ok);}
+  .iconbtn{background:#efe9e2; border:none; border-radius:8px; padding:6px 10px; font-size:12px;}
+  .memorow{padding:10px 0; border-bottom:1px solid var(--line);}
+  .memorow:last-of-type{border-bottom:none;}
+  .memotitle{font-weight:700; font-size:15px; line-height:1.5;}
+  .memometa{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-top:2px;}
+  .memoprice{font-weight:700; font-size:17px; white-space:nowrap;}
+  .memoprice small{font-size:12px; font-weight:400;}
+  .memobtns{display:flex; gap:8px; margin-top:8px;}
+  .memobtns .iconbtn{flex:1; padding:9px 10px; font-size:13px;}
+  .draghandle{flex:none; font-size:20px; line-height:1; color:var(--mut); padding:10px 8px; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none;}
+  .addline{display:flex; gap:8px; margin-top:10px;}
+  .addline input{flex:1;}
+  input::placeholder,textarea::placeholder{color:#c6bba9; font-style:italic; opacity:1;}
+  input,select{font-family:inherit; font-size:16px; padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; width:100%;}
+  .sheet input,.sheet select,.sheet textarea{touch-action:pan-y;}
+  .sheet .inner *{touch-action:pan-y;}
+  label.flabel{display:block; font-size:12px; color:var(--muted); margin:12px 0 5px;}
+  .seg{display:flex; gap:6px;}
+  .seg button{flex:1; border:1px solid var(--line); background:#fff; border-radius:10px; padding:10px 4px; font-size:14px;}
+  .seg button.on{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700;}
+  .seg button.on.green{background:var(--ok); border-color:var(--ok);}
+  .preview{border-radius:12px; padding:13px 14px; margin-top:14px; font-size:15px; line-height:1.55;}
+  .preview.good{background:var(--ok-soft);}
+  .preview.over{background:var(--warn-soft);}
+  .preview.first{background:#efe9e2;}
+  .preview .big{font-size:19px; font-weight:800;}
+  .sheet{position:fixed; inset:0; background:rgba(30,22,18,.45); display:none; z-index:30;}
+  .sheet.open{display:block;}
+  body:has(.sheet.open){overflow:hidden;}
+  .sheet .inner{position:absolute; left:0; right:0; bottom:0; max-width:640px; margin:0 auto; background:var(--bg); border-radius:20px 20px 0 0; padding:18px 16px 30px; max-height:92vh; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; touch-action:pan-y;}
+  .sheet h3{margin:2px 0 6px; font-size:18px;}
+  .sheet .actions{position:sticky; bottom:0; background:var(--bg); padding-top:10px; margin-top:14px;}
+  .btnrow{display:flex; gap:8px;}
+  .btnrow .btn{flex:1; width:auto;}
+  .note{font-size:12px; color:var(--muted); line-height:1.6;}
+  .toggleline{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 0;}
+  .switch{position:relative; width:52px; height:30px; flex:none;}
+  .switch input{opacity:0; width:100%; height:100%; position:absolute; margin:0; cursor:pointer;}
+  .switch .tr{position:absolute; inset:0; background:#d8cec2; border-radius:999px; transition:.15s; pointer-events:none;}
+  .switch .tr:after{content:""; position:absolute; width:24px; height:24px; border-radius:50%; background:#fff; top:3px; left:3px; transition:.15s;}
+  .switch input:checked + .tr{background:var(--accent);}
+  .switch input:checked + .tr:after{left:25px;}
+  .hidden{display:none;}
+  footer{margin-top:26px; text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+
+<!-- 価格記録シート -->
+<div class="sheet" id="recordSheet">
+  <div class="inner">
+    <h3 id="recTitle">価格を記録</h3>
+    <div class="seg" id="recKindSeg">
+      <button data-k="bought" class="on green">買った</button>
+      <button data-k="seen">見ただけ</button>
+    </div>
+    <div class="seg hidden" id="recSourceSeg" style="margin-top:8px;">
+      <button data-s="店頭" class="on">店頭で見た</button>
+      <button data-s="広告">広告・チラシ</button>
+      <button data-s="ネット">ネット</button>
+    </div>
+    <label class="flabel">店舗（必須）</label>
+    <select id="recStoreSel"></select>
+    <input id="recStoreNew" placeholder="新しい店舗名を入力" class="hidden" style="margin-top:8px;">
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+      <div><label class="flabel" id="recVolLabel">分量（1個あたり）</label><input id="recVol" type="number" inputmode="decimal"></div>
+      <div><label class="flabel">個数</label><input id="recQty" type="number" inputmode="numeric" value="1"></div>
+      <div><label class="flabel">金額（円）</label><input id="recPrice" type="number" inputmode="numeric" placeholder="金額"></div>
+    </div>
+    <label class="flabel">金額は</label>
+    <div class="seg" id="recScopeSeg">
+      <button data-sc="per" class="on">1個分の値段</button>
+      <button data-sc="total">全部の合計</button>
+    </div>
+    <label class="flabel">表示価格は</label>
+    <div class="seg" id="recTaxSeg">
+      <button data-t="incl" class="on">税込</button>
+      <button data-t="excl">税抜</button>
+    </div>
+    <div class="note" id="taxNote" style="margin-top:6px;"></div>
+    <label class="flabel">クーポン（使う場合だけ。その都度入力できます）</label>
+    <div class="seg" id="recCouponSeg">
+      <button data-cp="none" class="on">なし</button>
+      <button data-cp="pct">％引き</button>
+      <button data-cp="yen">円引き</button>
+    </div>
+    <div id="recCouponValWrap" class="hidden" style="margin-top:8px;">
+      <input id="recCouponVal" type="number" inputmode="decimal" placeholder="クーポンの値（％引きなら 15、円引きなら 700 など）">
+      <div class="note" id="couponAutoNote" style="margin-top:4px;"></div>
+    </div>
+    <label class="flabel">メモ（任意）</label>
+    <input id="recMemo" placeholder="例：12/20まで、特売、ポイント5倍 など">
+    <div class="preview first" id="recPreview">金額を入れると、単位価格と最安との差が出ます。</div>
+    <div class="actions">
+    <div class="btnrow">
+    <button class="btn" id="recSave">登録</button>
+    <button class="btn sub" id="recCancel">キャンセル</button>
+    </div>
+    </div>
+  </div>
+</div>
+
+<!-- 記録の編集シート -->
+<div class="sheet" id="editSheet">
+  <div class="inner">
+    <h3>記録を編集</h3>
+    <div class="seg" id="edKindSeg">
+      <button data-ek="bought" class="on">買った</button>
+      <button data-ek="seen">見ただけ</button>
+    </div>
+    <div class="seg" id="edSourceSeg" style="margin-top:8px;">
+      <button data-es="店頭" class="on">店頭</button>
+      <button data-es="広告">広告・チラシ</button>
+      <button data-es="ネット">ネット</button>
+    </div>
+    <label class="flabel">日付</label>
+    <input id="edDate" type="date">
+    <label class="flabel">店舗</label>
+    <input id="edStore">
+    <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+      <div><label class="flabel" id="edVolLabel">分量（1個あたり）</label><input id="edVol" type="number" inputmode="decimal"></div>
+      <div><label class="flabel">個数</label><input id="edQty" type="number" inputmode="numeric"></div>
+      <div><label class="flabel">元の金額（円）</label><input id="edGross" type="number" inputmode="numeric"></div>
+    </div>
+    <label class="flabel">金額は</label>
+    <div class="seg" id="edScopeSeg">
+      <button data-esc="per">1個分の値段</button>
+      <button data-esc="total" class="on">全部の合計</button>
+    </div>
+    <label class="flabel">元の金額は</label>
+    <div class="seg" id="edTaxSeg">
+      <button data-et="incl" class="on">税込</button>
+      <button data-et="excl">税抜</button>
+    </div>
+    <label class="flabel">クーポン</label>
+    <div class="seg" id="edCouponSeg">
+      <button data-ecp="none" class="on">なし</button>
+      <button data-ecp="pct">％引き</button>
+      <button data-ecp="yen">円引き</button>
+    </div>
+    <div id="edCouponValWrap" class="hidden" style="margin-top:8px;">
+      <input id="edCouponVal" type="number" inputmode="decimal" placeholder="クーポンの値（％ または 円）">
+    </div>
+    <label class="flabel">メモ（任意）</label>
+    <input id="edMemo" placeholder="例：12/20まで、特売、ポイント5倍 など">
+    <div class="note" style="margin-top:6px;">開いた直後の「元の金額」は税込・クーポン前の金額です。税抜の棚札価格で直したいときは「税抜」に切り替えて、その金額のまま入れてください（税込への換算は自動です）。</div>
+    <div class="note" id="edCouponInfo" style="margin-top:4px;"></div>
+    <button class="btn" id="edDelete" style="background:#fff; border:2px solid #b3261e; color:#b3261e; margin-top:16px;">この記録を削除</button>
+    <div class="actions">
+    <div class="btnrow">
+    <button class="btn" id="edSave">登録</button>
+    <button class="btn sub" id="edCancel">キャンセル</button>
+    </div>
+    </div>
+  </div>
+</div>
+
+<!-- 書き出しシート -->
+<div class="sheet" id="exportSheet">
+  <div class="inner">
+    <h2 id="expTitle">書き出し</h2>
+    <div class="note" style="margin-bottom:8px;">下のボタンでダウンロードできます。ダウンロードが動かない環境では、「コピーする」で全文をコピーして、メモやドキュメントに貼って保存してください。</div>
+    <textarea id="expText" rows="10" readonly style="width:100%; font-size:12px; padding:8px; border:1px solid #d8d2c8; border-radius:8px; background:#fff;"></textarea>
+    <div class="actions">
+    <div class="btnrow">
+    <button class="btn" id="expDownload">ダウンロードする</button>
+    <button class="btn sub" id="expCopy">コピーする</button>
+    </div>
+    <button class="btn sub" id="expClose">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- 貼り付け読み込みシート -->
+<div class="sheet" id="importSheet">
+  <div class="inner">
+    <h2>貼り付けて読み込む</h2>
+    <div class="note" style="margin-bottom:8px;">コピーで保存しておいたテキスト（バックアップのJSON、またはCSV）をここに貼ってください。JSONの場合は今の内容と置き換わり、CSVの場合は記録が追加されます。</div>
+    <textarea id="impText" rows="10" style="width:100%; font-size:12px; padding:8px; border:1px solid #d8d2c8; border-radius:8px; background:#fff;" placeholder="ここに貼り付け"></textarea>
+    <div class="actions">
+    <div class="btnrow">
+    <button class="btn" id="impDo">読み込む</button>
+    <button class="btn sub" id="impCancel">キャンセル</button>
+    </div>
+    </div>
+  </div>
+</div>
+
+<!-- 単価ちょい計算シート -->
+<div class="sheet" id="calcSheet">
+  <div class="inner">
+    <h3 id="calcTitle">単価ちょい計算</h3>
+    <div class="note" style="margin-bottom:8px;">登録しない単価の計算用。メモに残しても、最安の判定には入らない。</div>
+    <label class="flabel">メモ（品種・店名など）</label>
+    <input id="calcMemo" placeholder="例：みかん（○○店）">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div><label class="flabel">分量（1個あたり）</label><input id="calcVol" type="number" inputmode="decimal" placeholder="例：1000"></div>
+      <div><label class="flabel">単位</label>
+        <select id="calcUnit"><option value="g">g</option><option value="ml">ml</option><option value="個">個</option><option value="kg">kg</option><option value="m">m</option></select></div>
+      <div><label class="flabel">個数</label><input id="calcQty" type="number" inputmode="numeric" value="1"></div>
+      <div><label class="flabel">金額（円）</label><input id="calcPrice" type="number" inputmode="numeric" placeholder="金額"></div>
+    </div>
+    <label class="flabel">金額は</label>
+    <div class="seg" id="calcScopeSeg">
+      <button data-cs="per" class="on">1個分の値段</button>
+      <button data-cs="total">全部の合計</button>
+    </div>
+    <label class="flabel">表示価格は</label>
+    <div class="seg" id="calcTaxSeg">
+      <button data-ct="incl" class="on">税込</button>
+      <button data-ct="excl">税抜</button>
+    </div>
+    <div id="calcRateWrap" class="hidden">
+      <label class="flabel">税率</label>
+      <div class="seg" id="calcRateSeg">
+        <button data-cr="8" class="on">食品 8%</button>
+        <button data-cr="10">日用品・薬 10%</button>
+      </div>
+    </div>
+    <label class="flabel">クーポン（使う場合だけ）</label>
+    <div class="seg" id="calcCouponSeg">
+      <button data-ccp="none" class="on">なし</button>
+      <button data-ccp="pct">％引き</button>
+      <button data-ccp="yen">円引き</button>
+    </div>
+    <div id="calcCouponValWrap" class="hidden" style="margin-top:8px;">
+      <input id="calcCouponVal" type="number" inputmode="decimal" placeholder="クーポンの値（％ または 円）">
+    </div>
+    <div class="preview first" id="calcPreview" style="margin-top:12px;">分量と金額を入れると単価が出ます。</div>
+    <div class="actions">
+    <div class="btnrow">
+    <button class="btn" id="calcSave">メモに残す</button>
+    <button class="btn sub" id="calcCancel">キャンセル</button>
+    </div>
+    </div>
+  </div>
+</div>
+
+<!-- 品目追加シート -->
+<div class="sheet" id="itemSheet">
+  <div class="inner">
+    <h3 id="itemSheetTitle">品目を追加</h3>
+    <label class="flabel">名前</label>
+    <input id="itName" placeholder="品目名">
+    <label class="flabel">カテゴリ</label>
+    <select id="itCat"></select>
+    <label class="flabel">条件・メーカー名（任意）</label>
+    <input id="itCond" placeholder="例：ミツカン、国産、ダブル など">
+    <div class="note" style="margin-top:4px;">目次（カテゴリ一覧）では品名の下に小さい字で出ます。固定のものはメーカー名・製品名を、汎用品は条件を書いてください。</div>
+    <label class="flabel">よみ（検索用・任意）</label>
+    <input id="itYomi" placeholder="例：さらさ せんざい">
+    <div class="note" style="margin-top:4px;">ひらがなで書いておくと、品名検索で読み仮名から探せます。</div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div><label class="flabel">単位</label>
+        <select id="itUnit"><option value="g">g</option><option value="ml">ml</option><option value="個">個</option><option value="kg">kg</option><option value="m">m</option></select></div>
+      <div><label class="flabel">よくある分量（1個あたり）</label><input id="itVol" type="number" inputmode="decimal" placeholder="例：1490"></div>
+    </div>
+    <div class="actions">
+    <div class="btnrow">
+    <button class="btn" id="itSave">登録</button>
+    <button class="btn sub" id="itCancel">キャンセル</button>
+    </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var KEY = "saitei_check_proto_v1";
+var CATS = [
+  {id:"laundry", name:"洗剤", coupon:15, tax:10},
+  {id:"household", name:"日用品", coupon:15, tax:10},
+  {id:"beauty", name:"美容・ケア", coupon:15, tax:10},
+  {id:"seasoning", name:"調味料", coupon:0, tax:8},
+  {id:"dry", name:"乾物・粉・油・だし", coupon:0, tax:8},
+  {id:"daily", name:"日配", coupon:0, tax:8},
+  {id:"drink", name:"ドリンク・汁物", coupon:0, tax:8},
+  {id:"snack", name:"おやつ", coupon:0, tax:8},
+  {id:"choco", name:"チョコ", coupon:0, tax:8},
+  {id:"medicine", name:"薬", coupon:20, tax:10},
+  {id:"other", name:"その他", coupon:0, tax:10}
+];
+function catById(id){ for(var i=0;i<CATS.length;i++) if(CATS[i].id===id) return CATS[i]; return CATS[0]; }
+function seed(){
+  return {items:[], records:[], shop:[], memos:[]};
+}
+var db;
+try{ db = JSON.parse(localStorage.getItem(KEY)) || seed(); }catch(e){ db = seed(); }
+function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
+function itemById(id){ for(var i=0;i<db.items.length;i++) if(db.items[i].id===id) return db.items[i]; return null; }
+function recsOf(id){ return db.records.filter(function(r){ return r.item===id; }); }
+function baseOf(it){ if(!it) return 100; if(it.unit==="個" || it.unit==="kg") return 1; if(it.unit==="m") return 10; return 100; }
+function unitOf(r, it){ return r.total / (r.vol * r.qty) * baseOf(it); }
+function unitLabel(it){ return "円/" + baseOf(it) + (it ? it.unit : ""); }
+function minRec(id){
+  var rs = recsOf(id); if(!rs.length) return null;
+  var it0 = itemById(id); var m = rs[0]; for(var i=1;i<rs.length;i++) if(unitOf(rs[i], it0) < unitOf(m, it0)) m = rs[i];
+  return m;
+}
+function yen(n){ return Math.round(n).toLocaleString("ja-JP"); }
+function fmtU(n){ return (Math.round(n*10)/10).toLocaleString("ja-JP"); }
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function todayStr(){ var d=new Date(); function p(x){return (x<10?"0":"")+x;} return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()); }
+function openSheetEl(el){
+  el.classList.add("open");
+  var inner = el.querySelector(".inner");
+  if(inner){ inner.scrollTop = 0; requestAnimationFrame(function(){ inner.scrollTop = 0; }); }
+}
+
+var view = {name:"home", cat:null, item:null};
+var suppressNavUntil = 0;
+var app = document.getElementById("app");
+
+var lastViewKey = "";
+function render(){
+  if(!db.memos) db.memos = [];
+  db.items.forEach(function(it){ it.type = "B"; });
+  var dirty = false;
+  db.records.forEach(function(r, i){ if(!r.id){ r.id = "r" + Date.now() + "_" + i; dirty = true; } });
+  if(dirty) save();
+  if(view.name==="home") renderHome();
+  else if(view.name==="cat") renderCat();
+  else if(view.name==="item") renderItem();
+  var key = view.name + ":" + (view.cat || view.item || "");
+  if(key !== lastViewKey){ window.scrollTo(0,0); lastViewKey = key; }
+}
+function headerHtml(){
+  return '<header><h1>これ、買い？</h1><span class="ver">v1.51</span></header>';
+}
+var expState = {text:"", filename:"", mime:"text/plain"};
+function showExport(text, filename, mime, title){
+  expState = {text:text, filename:filename, mime:mime};
+  document.getElementById("expText").value = text;
+  document.getElementById("expTitle").textContent = title || "書き出し";
+  openSheetEl(document.getElementById("exportSheet"));
+}
+function downloadExp(){
+  var blob = new Blob([expState.text], {type:expState.mime});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = expState.filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+}
+function csvEsc(v){ v = (v==null ? "" : String(v)); if(/[",\n]/.test(v)) return '"' + v.replace(/"/g,'""') + '"'; return v; }
+function exportCSV(){
+  var rows = [["日付","品目名","カテゴリ","単位","条件","分量","個数","金額","店舗","種別","見た場所","クーポン","メモ","よみ"]];
+  db.records.slice().sort(function(a,b){ return a.date<b.date? -1 : 1; }).forEach(function(r){
+    var it = itemById(r.item); if(!it) return; var c = catById(it.cat);
+    rows.push([r.date, it.name, c?c.name:"", it.unit, it.cond||"", r.vol, r.qty, r.total, r.store, r.kind==="bought" ? "買った" : "見ただけ", r.source||"", r.cp||"", r.memo||"", it.yomi||""]);
+  });
+  var text = "\uFEFF" + rows.map(function(row){ return row.map(csvEsc).join(","); }).join("\r\n");
+  showExport(text, "saitei-records-" + todayStr() + ".csv", "text/csv", "CSV書き出し（Excel用）");
+}
+function parseCSV(text){
+  text = text.replace(/^\uFEFF/, "");
+  var rows = [], row = [], cur = "", inQ = false, i, ch;
+  for(i=0;i<text.length;i++){ ch = text[i];
+    if(inQ){ if(ch==='"'){ if(text[i+1]==='"'){ cur += '"'; i++; } else inQ = false; } else cur += ch; }
+    else if(ch==='"') inQ = true;
+    else if(ch===','){ row.push(cur); cur = ""; }
+    else if(ch==='\n'){ row.push(cur); rows.push(row); row = []; cur = ""; }
+    else if(ch==='\r'){ }
+    else cur += ch;
+  }
+  if(cur!=="" || row.length){ row.push(cur); rows.push(row); }
+  return rows.filter(function(r){ return r.length>1 || (r[0] && r[0].trim()!==""); });
+}
+function importCSV(text){
+  var rows = parseCSV(text);
+  var res = {added:0, skip:0, err:0, created:0};
+  if(!rows.length) return res;
+  var idx = {}; var header = rows[0];
+  if(header.join("").indexOf("品目名")>=0){ header.forEach(function(h,i){ idx[h.trim()] = i; }); rows = rows.slice(1); }
+  function col(r, name, pos){ var i = (idx[name]!==undefined ? idx[name] : pos); return (r[i]!==undefined ? String(r[i]).trim() : ""); }
+  rows.forEach(function(r){
+    try{
+      var name = col(r,"品目名",1); if(!name){ res.err++; return; }
+      var date = col(r,"日付",0); if(!/^\d{4}-\d{2}-\d{2}$/.test(date)) date = todayStr();
+      var unit = col(r,"単位",3); if(["g","ml","個","kg","m"].indexOf(unit)<0) unit = "g";
+      var cond = col(r,"条件",4);
+      var vol = parseFloat(col(r,"分量",5));
+      var qty = parseFloat(col(r,"個数",6)) || 1;
+      var total = parseFloat(col(r,"金額",7));
+      var store = col(r,"店舗",8);
+      var kind = col(r,"種別",9)==="買った" ? "bought" : "seen";
+      var source = col(r,"見た場所",10) || "店頭"; if(["店頭","広告","ネット"].indexOf(source)<0) source = "店頭";
+      var cp = col(r,"クーポン",11);
+      var memo = col(r,"メモ",12);
+      var yomi = col(r,"よみ",13);
+      if(!(vol>0) || !(total>0) || !store){ res.err++; return; }
+      var it = null; db.items.forEach(function(x){ if(x.name===name) it = x; });
+      if(!it){
+        var catName = col(r,"カテゴリ",2); var cat = null;
+        CATS.forEach(function(c){ if(c.name===catName) cat = c; }); if(!cat) cat = CATS[0];
+        it = {id:"i"+Date.now()+Math.floor(Math.random()*100000), name:name, cat:cat.id, type:"B", unit:unit, vol:vol, cond:cond, yomi:yomi, manual:null, lastOne:false};
+        db.items.push(it); res.created++;
+      }
+      var dup = db.records.some(function(x){ return x.item===it.id && x.date===date && x.store===store && x.vol===vol && x.qty===qty && x.total===Math.round(total); });
+      if(dup){ res.skip++; return; }
+      db.records.push({id:"r"+Date.now()+Math.floor(Math.random()*100000)+res.added, item:it.id, date:date, store:store, kind:kind, source:(kind==="seen" ? source : "店頭"), vol:vol, qty:qty, total:Math.round(total), cp:cp, memo:memo});
+      res.added++;
+    }catch(e){ res.err++; }
+  });
+  return res;
+}
+var homeSearch = "";
+var homeStore = "";
+function storeNames(){
+  var seen = {}, list = [];
+  db.records.forEach(function(r){ if(r.store && r.store!=="店名なし" && !seen[r.store]){ seen[r.store]=1; list.push(r.store); } });
+  list.sort(function(a,b){ return a.localeCompare(b, "ja"); });
+  return list;
+}
+function kanaNorm(t){
+  return String(t||"").toLowerCase().replace(/[\s・]/g,"")
+    .replace(/[ァ-ヶ]/g, function(ch){ return String.fromCharCode(ch.charCodeAt(0)-0x60); });
+}
+function fillSearch(){
+  var box = document.getElementById("searchResults"); if(!box) return;
+  var q = kanaNorm(homeSearch);
+  if(!q){ box.innerHTML = ""; return; }
+  var hits = db.items.filter(function(it){
+    return kanaNorm(it.name).indexOf(q)>=0 || kanaNorm(it.cond).indexOf(q)>=0 || kanaNorm(it.yomi).indexOf(q)>=0;
+  });
+  if(!hits.length){ box.innerHTML = '<div class="empty" style="margin-top:8px;">見つからないよ。</div>'; return; }
+  var h = hits.slice(0,30).map(function(it){
+    var m = minRec(it.id); var c = catById(it.cat);
+    return '<div class="hist"><div class="row" data-open-item="'+it.id+'" style="cursor:pointer;"><span>'+esc(it.name)
+      + (it.cond?' <span class="note">'+esc(it.cond)+'</span>':"")
+      + (it.lastOne?' <span class="badge last">最後の1つ</span>':"")
+      + '<br><span class="note">'+esc(c?c.name:"")+'</span></span>'
+      + '<span style="text-align:right;">'+(m? fmtU(unitOf(m,it))+unitLabel(it) : '<span class="note">まだ記録なし</span>')+'</span></div></div>';
+  }).join("");
+  if(hits.length>30) h += '<div class="note" style="margin-top:6px;">'+hits.length+'件中30件まで表示。文字を増やすと絞れるよ。</div>';
+  box.innerHTML = h;
+  box.querySelectorAll("[data-open-item]").forEach(function(el){ el.addEventListener("click", function(){ view={name:"item", item:el.getAttribute("data-open-item")}; render(); }); });
+}
+function fillStore(){
+  var box = document.getElementById("storeResults"); if(!box) return;
+  if(!homeStore){ box.innerHTML = '<div class="note" style="margin-top:8px;">店名を選ぶと、その店で入力した商品が並ぶよ。</div>'; return; }
+  var rows = [];
+  db.items.forEach(function(it){
+    var rs = recsOf(it.id).filter(function(r){ return r.store===homeStore; });
+    if(!rs.length) return;
+    var best = rs[0]; rs.forEach(function(r){ if(unitOf(r,it) < unitOf(best,it)) best = r; });
+    var m = minRec(it.id);
+    rows.push({it:it, r:best, low: m && Math.abs(unitOf(best,it)-unitOf(m,it))<0.0001});
+  });
+  if(!rows.length){ box.innerHTML = '<div class="empty" style="margin-top:8px;">この店の記録はないよ。</div>'; return; }
+  rows.sort(function(a,b){
+    if(!!b.it.lastOne !== !!a.it.lastOne) return b.it.lastOne ? 1 : -1;
+    if(b.low !== a.low) return b.low ? 1 : -1;
+    return a.it.name.localeCompare(b.it.name, "ja");
+  });
+  box.innerHTML = '<div class="note" style="margin-top:8px;">'+rows.length+'品目（この店での最安の記録）</div>' + rows.map(function(x){
+    var it = x.it, r = x.r;
+    return '<div class="hist"><div class="row" data-open-item="'+it.id+'" style="cursor:pointer;'+(it.lastOne?' background:#e3ecf7; border-radius:8px; padding-left:6px; padding-right:6px;':'')+'"><span>'+esc(it.name)
+      + (it.cond?' <span class="note">'+esc(it.cond)+'</span>':"")
+      + (x.low?' <span class="badge low">最低額</span>':"")
+      + (it.lastOne?' <span class="badge last">最後の1つ</span>':"")
+      + '<br><span class="note">'+r.vol+esc(it.unit)+' × '+r.qty+' ・ '+esc(r.date)+'</span></span>'
+      + '<span style="text-align:right;">'+yen(r.total)+'円<br><span class="note">'+fmtU(unitOf(r,it))+unitLabel(it)+'</span></span></div></div>';
+  }).join("");
+  box.querySelectorAll("[data-open-item]").forEach(function(el){ el.addEventListener("click", function(){ view={name:"item", item:el.getAttribute("data-open-item")}; render(); }); });
+}
+function renderHome(){
+  var must = db.items.filter(function(it){ return it.lastOne; });
+  var h = headerHtml();
+  h += '<div class="chiprow" style="margin-bottom:4px;">'
+    + [["secSearch","品名検索"],["secMust","購入予定"],["secShop","買い物リスト"],["secCat","カテゴリ"],["secStore","お店選択"],["secCalc","単価計算"],["secRecent","最近の記録"]]
+      .map(function(x){ return '<button class="jumpchip" data-jump="'+x[0]+'">'+x[1]+'</button>'; }).join("")
+    + '</div>';
+  h += '<h2 id="secSearch">品名検索</h2><div class="card"><input id="searchInput" placeholder="例：さらさ、ミツカン" value="'+esc(homeSearch)+'"><div id="searchResults"></div></div>';
+  h += '<h2 id="secMust">購入予定</h2><div class="card mustbuy">';
+  if(must.length){
+    h += '<div class="chiprow">' + must.map(function(it){ return '<span class="chip" data-open-item="'+it.id+'">'+esc(it.name)+'</span>'; }).join("") + '</div>';
+  } else { h += '<div class="empty">今はないよ。「最後の1つを開けた」品がここに並ぶ。</div>'; }
+  h += '</div>';
+  h += '<h2 id="secShop">買い物リスト</h2><div class="card"><div class="note" style="margin-bottom:6px;">価格管理しないもの</div>';
+  if(db.shop.length){
+    h += db.shop.map(function(s){
+      return '<div class="shoprow"><input type="checkbox" data-shop-done="'+s.id+'"><span class="txt">'+esc(s.text)+'</span><button class="iconbtn" data-shop-promote="'+s.id+'">価格管理する</button><button class="iconbtn" data-shop-delete="'+s.id+'" style="color:#b3261e;">削除</button></div>';
+    }).join("");
+  } else { h += '<div class="empty">リストは空。</div>'; }
+  h += '<div class="addline"><input id="shopInput" placeholder="例：牛乳 2本"><button class="iconbtn" id="shopAdd" style="font-size:14px; padding:10px 16px;">追加</button></div></div>';
+  h += '<h2 id="secCat">カテゴリ</h2><div class="catgrid">';
+  CATS.forEach(function(c){
+    var n = db.items.filter(function(it){ return it.cat===c.id; }).length;
+    h += '<div class="cat" data-open-cat="'+c.id+'">'+esc(c.name)+'<small>'+n+'品目</small></div>';
+  });
+  h += '</div>';
+  h += '<h2 id="secStore">お店選択</h2><div class="card"><select id="storeSel"><option value="">店名を選んでください</option>'
+    + storeNames().map(function(n){ return '<option value="'+esc(n)+'"'+(n===homeStore?' selected':'')+'>'+esc(n)+'</option>'; }).join("")
+    + '</select><div id="storeResults"></div></div>';
+  h += '<h2 id="secCalc">単価計算</h2><div class="card">';
+  var memos = (db.memos||[]).slice().sort(function(a,b){ return a.unitPrice - b.unitPrice; });
+  if(memos.length){
+    h += memos.map(function(m){
+      return '<div class="memorow"><div class="memotitle">'+esc(m.memo||"（メモなし）")+'</div>'
+        + '<div class="memometa"><span class="note">'+esc(m.date)+' ・ '+m.vol+esc(m.unit)+' × '+m.qty+' ・ '+yen(m.total)+'円'+(m.cp?' ・ クーポン'+esc(m.cp):'')+'</span>'
+        + '<span class="memoprice">'+fmtU(m.unitPrice)+'<small>円/'+m.base+esc(m.unit)+'</small></span></div>'
+        + '<div class="memobtns"><button class="iconbtn" data-memo-edit="'+m.id+'">編集</button><button class="iconbtn" data-memo-delete="'+m.id+'" style="color:#b3261e;">削除</button></div></div>';
+    }).join("");
+    h += '<button class="btn sub" id="memoClearAll" style="color:#b3261e;">計算メモを全部消す</button>';
+  } else { h += '<div class="empty">登録しない単価の計算とメモを、ここに一時的に残せる。判定には入らない。</div>'; }
+  h += '<button class="btn" id="calcOpenBtn">単価をちょい計算する</button></div>';
+  var recent = db.records.map(function(r,i){ return {r:r, i:i}; }).sort(function(a,b){ if(a.r.date!==b.r.date) return a.r.date<b.r.date?1:-1; return b.i-a.i; }).slice(0,5).map(function(x){ return x.r; });
+  h += '<h2 id="secRecent">最近の記録</h2>';
+  if(recent.length){
+    h += '<div class="card hist">';
+    recent.forEach(function(r){
+      var it = itemById(r.item); if(!it) return;
+      h += '<div class="row"><span><span class="badge '+(r.kind==="bought"?"bought":"seen")+'">'+(r.kind==="bought"?"買った":"見た")+'</span>'+esc(it.name)+'<br><span class="note">'+esc(r.store)+' ・ '+esc(r.date)+'</span></span><span style="text-align:right;">'+yen(r.total)+'円<br><span class="note">'+fmtU(unitOf(r,it))+unitLabel(it)+'</span></span></div>';
+    });
+    h += '</div>';
+  } else { h += '<div class="card empty">まだ記録がない。</div>'; }
+  h += '<button class="btn sub" id="exportBtn">データを書き出す（バックアップ）</button>';
+  h += '<button class="btn sub" id="importBtn">データを読み込む（復元・引き継ぎ用）</button>';
+  h += '<input type="file" id="importFile" accept=".json,application/json" class="hidden">';
+  h += '<button class="btn sub" id="csvExportBtn">CSVで書き出す（Excel・スプレッドシート用）</button>';
+  h += '<button class="btn sub" id="csvImportBtn">CSVを読み込む（まとめて追加）</button>';
+  h += '<input type="file" id="csvFile" accept=".csv,text/csv" class="hidden">';
+  h += '<button class="btn sub" id="pasteImportBtn">貼り付けて読み込む（コピー保存した用）</button>';
+  h += '<footer><button class="btn ghost" id="resetBtn" style="color:#b3261e;">データを全部消して空にする（入力した記録は全部消えます）</button></footer>';
+  app.innerHTML = h;
+  bindHome();
+}
+function bindHome(){
+  app.querySelectorAll("[data-jump]").forEach(function(el){ el.addEventListener("click", function(){
+    var t = document.getElementById(el.getAttribute("data-jump"));
+    if(t) t.scrollIntoView({behavior:"smooth", block:"start"});
+  }); });
+  var si = document.getElementById("searchInput");
+  if(si){
+    si.addEventListener("input", function(){ homeSearch = si.value; fillSearch(); });
+    si.addEventListener("focus", function(){ si.value = ""; homeSearch = ""; fillSearch(); });
+  }
+  var ss = document.getElementById("storeSel");
+  if(ss) ss.addEventListener("change", function(){ homeStore = ss.value; fillStore(); });
+  fillSearch(); fillStore();
+  app.querySelectorAll("[data-open-item]").forEach(function(el){ el.addEventListener("click", function(){ view={name:"item", item:el.getAttribute("data-open-item")}; render(); }); });
+  app.querySelectorAll("[data-open-cat]").forEach(function(el){ el.addEventListener("click", function(){ view={name:"cat", cat:el.getAttribute("data-open-cat")}; render(); }); });
+  app.querySelectorAll("[data-shop-done]").forEach(function(el){ el.addEventListener("change", function(){
+    db.shop = db.shop.filter(function(s){ return s.id !== el.getAttribute("data-shop-done"); }); save(); render();
+  }); });
+  app.querySelectorAll("[data-shop-delete]").forEach(function(el){ el.addEventListener("click", function(){
+    db.shop = db.shop.filter(function(s){ return s.id !== el.getAttribute("data-shop-delete"); }); save(); render();
+  }); });
+  app.querySelectorAll("[data-shop-promote]").forEach(function(el){ el.addEventListener("click", function(){
+    var s = null; db.shop.forEach(function(x){ if(x.id===el.getAttribute("data-shop-promote")) s=x; });
+    if(s) openItemSheet(null, s.text, s.id);
+  }); });
+  var add = document.getElementById("shopAdd");
+  if(add) add.addEventListener("click", function(){
+    var inp = document.getElementById("shopInput"); var t = inp.value.trim(); if(!t) return;
+    db.shop.push({id:"s"+Date.now(), text:t}); save(); render();
+  });
+  var cob = document.getElementById("calcOpenBtn");
+  if(cob) cob.addEventListener("click", function(){ openCalcSheet(); });
+  app.querySelectorAll("[data-memo-edit]").forEach(function(el){ el.addEventListener("click", function(){
+    var m = null; (db.memos||[]).forEach(function(x){ if(x.id===el.getAttribute("data-memo-edit")) m=x; });
+    if(m) openCalcSheet(m);
+  }); });
+  app.querySelectorAll("[data-memo-delete]").forEach(function(el){ el.addEventListener("click", function(){
+    db.memos = (db.memos||[]).filter(function(m){ return m.id !== el.getAttribute("data-memo-delete"); }); save(); render();
+  }); });
+  var mca = document.getElementById("memoClearAll");
+  if(mca) mca.addEventListener("click", function(){
+    if(confirm("計算メモを全部消しますか？")){ db.memos = []; save(); render(); }
+  });
+  var rb = document.getElementById("resetBtn");
+  if(rb) rb.addEventListener("click", function(){ if(confirm("データを全部消して空にしますか？（入力した記録は消えます）")){ db = seed(); save(); view={name:"home"}; render(); } });
+  var exb = document.getElementById("exportBtn");
+  if(exb) exb.addEventListener("click", function(){
+    showExport(JSON.stringify(db), "saitei-backup-" + todayStr() + ".json", "application/json", "データを書き出す（バックアップ）");
+  });
+  var imb = document.getElementById("importBtn");
+  var imf = document.getElementById("importFile");
+  if(imb && imf){
+    imb.addEventListener("click", function(){ imf.click(); });
+    imf.addEventListener("change", function(){
+      var f = imf.files[0]; if(!f) return;
+      var rd = new FileReader();
+      rd.onload = function(){
+        try{
+          var data = JSON.parse(rd.result);
+          if(!data || !Array.isArray(data.items) || !Array.isArray(data.records) || !Array.isArray(data.shop)) throw new Error("bad format");
+          if(!confirm("読み込んだデータで今の内容を置き換えますか？（今の記録は上書きされます）")){ imf.value=""; return; }
+          db = data; save(); view = {name:"home"}; render();
+          alert("読み込みました。");
+        }catch(e){ alert("読み込めませんでした。書き出したファイルかどうか確認してください。"); }
+        imf.value = "";
+      };
+      rd.readAsText(f);
+    });
+  }
+  var ceb = document.getElementById("csvExportBtn");
+  if(ceb) ceb.addEventListener("click", exportCSV);
+  var cib = document.getElementById("csvImportBtn");
+  var cf = document.getElementById("csvFile");
+  if(cib && cf){
+    cib.addEventListener("click", function(){ cf.click(); });
+    cf.addEventListener("change", function(){
+      var f = cf.files[0]; if(!f) return;
+      var rd = new FileReader();
+      rd.onload = function(){
+        var res = importCSV(String(rd.result));
+        save(); view = {name:"home"}; render();
+        alert("CSV読み込み結果\n追加：" + res.added + " 件\n新しい品目：" + res.created + " 件\n重複でスキップ：" + res.skip + " 件\n読めなかった行：" + res.err + " 件");
+        cf.value = "";
+      };
+      rd.readAsText(f);
+    });
+  }
+}
+function renderCat(){
+  var c = catById(view.cat);
+  var items = db.items.filter(function(it){ return it.cat===c.id; });
+  var h = '<button class="back" id="backBtn">← ホーム</button><header><h1>'+esc(c.name)+'</h1></header>';
+  if(items.length){
+    items.forEach(function(it){
+      var m = minRec(it.id);
+      var lastBadge = it.lastOne ? ' <span class="badge last" style="margin-right:0;">最後の1つ</span>' : "";
+      h += '<div class="card itemrow'+(it.lastOne?' lastone':'')+'" data-open-item="'+it.id+'" style="padding:8px 10px;"><div class="nm" style="flex:1;">'+esc(it.name)+(it.cond?'<div class="note">'+esc(it.cond)+lastBadge+'</div>':lastBadge)+'</div><div class="minprice">';
+      if(m){ h += '<div class="p">'+fmtU(unitOf(m,it))+'<span style="font-size:12px;">円/'+baseOf(it)+esc(it.unit)+'</span></div>'; }
+      else { h += '<div class="u">まだ記録なし</div>'; }
+      h += '</div><div class="draghandle" data-drag="'+it.id+'">≡</div></div>';
+    });
+  } else { h += '<div class="card empty">まだ品目がない。</div>'; }
+  h += '<button class="btn sub" id="addItemBtn">＋ 品目を追加</button>';
+  app.innerHTML = h;
+  document.getElementById("backBtn").addEventListener("click", function(){ view={name:"home"}; render(); });
+  document.getElementById("addItemBtn").addEventListener("click", function(){ openItemSheet(view.cat, "", null); });
+  app.querySelectorAll("[data-open-item]").forEach(function(el){ el.addEventListener("click", function(){ if(Date.now() < suppressNavUntil) return; view={name:"item", item:el.getAttribute("data-open-item")}; render(); }); });
+  app.querySelectorAll("[data-drag]").forEach(function(handle){
+    handle.addEventListener("pointerdown", function(e){
+      e.preventDefault();
+      suppressNavUntil = Date.now() + 400;
+      var row = handle.closest(".itemrow"); if(!row) return;
+      var rows = Array.prototype.slice.call(app.querySelectorAll(".itemrow"));
+      var startIdx = rows.indexOf(row); if(startIdx < 0) return;
+      var step = rows.length > 1 ? (rows[1].getBoundingClientRect().top - rows[0].getBoundingClientRect().top) : 0;
+      if(!step || step < 10) step = row.getBoundingClientRect().height + 8;
+      var startY = e.clientY; var dy = 0;
+      row.style.position = "relative"; row.style.zIndex = "5"; row.style.boxShadow = "0 6px 18px rgba(0,0,0,.18)";
+      try{ handle.setPointerCapture(e.pointerId); }catch(err){}
+      function onMove(ev){ dy = ev.clientY - startY; row.style.transform = "translateY(" + dy + "px)"; suppressNavUntil = Date.now() + 400; }
+      function onUp(){
+        handle.removeEventListener("pointermove", onMove);
+        handle.removeEventListener("pointerup", onUp);
+        handle.removeEventListener("pointercancel", onUp);
+        row.style.transform = ""; row.style.position = ""; row.style.zIndex = ""; row.style.boxShadow = "";
+        suppressNavUntil = Date.now() + 400;
+        var newIdx = startIdx + Math.round(dy / step);
+        if(newIdx < 0) newIdx = 0; if(newIdx > rows.length - 1) newIdx = rows.length - 1;
+        if(newIdx !== startIdx){
+          var list = db.items.filter(function(x){ return x.cat===c.id; });
+          var moved = list.splice(startIdx, 1)[0];
+          list.splice(newIdx, 0, moved);
+          var k = 0;
+          db.items = db.items.map(function(x){ return x.cat===c.id ? list[k++] : x; });
+          var sy = window.scrollY || window.pageYOffset || 0;
+          save(); render(); window.scrollTo(0, sy);
+        }
+      }
+      handle.addEventListener("pointermove", onMove);
+      handle.addEventListener("pointerup", onUp);
+      handle.addEventListener("pointercancel", onUp);
+    });
+  });
+}
+function renderItem(){
+  var it = itemById(view.item); if(!it){ view={name:"home"}; render(); return; }
+  var c = catById(it.cat);
+  var m = minRec(it.id);
+  var h = '<button class="back" id="backBtn">← '+esc(c.name)+'</button>';
+  h += '<div class="card"><div style="font-size:19px; font-weight:700;">'+esc(it.name)+'</div>';
+  h += '<div class="sub" style="font-size:13px; color:var(--muted); margin-top:3px;">'+(it.cond? esc(it.cond)+" ・ " : "")+'基準分量 '+it.vol+esc(it.unit)+' ・ クーポン分類：'+(c.coupon? c.coupon+"%引き対象" : "食品（対象外)")+'</div>';
+  if(m){
+    h += '<div style="margin-top:12px;"><span class="bigprice">'+fmtU(unitOf(m,it))+'<small> 円 / '+baseOf(it)+esc(it.unit)+'</small></span></div>';
+    h += '<div class="note" style="margin-top:4px;">最安は '+esc(m.store)+' ・ '+esc(m.date)+' ・ '+(m.kind==="bought"?"買った記録":"見た価格（"+esc(m.source)+"）")+'</div>';
+  } else { h += '<div class="empty" style="margin-top:10px;">まだ価格の記録がない。最初の記録が最安になる。</div>'; }
+  if(it.manual !== null && it.manual !== undefined && it.manual !== ""){
+    h += '<div class="note" style="margin-top:6px;">手動の買いライン：'+fmtU(it.manual)+'円 / '+baseOf(it)+esc(it.unit)+'</div>';
+  }
+  h += '</div>';
+  h += '<button class="btn" id="recBtn">価格を記録する</button>';
+  h += '<div class="card"><div class="toggleline"><div><b>最後の1つを開けた</b><br><span class="note">オンにするとホームの「次回、必ず買う」に入る。買って記録すると自動でオフ。</span></div><label class="switch"><input type="checkbox" id="lastOneToggle" '+(it.lastOne?"checked":"")+'><span class="tr"></span></label></div></div>';
+  var rs = recsOf(it.id);
+  if(rs.length){
+    var byStore = {};
+    rs.forEach(function(r){ if(!byStore[r.store] || unitOf(r,it) < unitOf(byStore[r.store],it)) byStore[r.store] = r; });
+    h += '<h2>店別の最安</h2><div class="card"><table>';
+    var storeKeys = Object.keys(byStore);
+    storeKeys.sort(function(a,b){ return unitOf(byStore[a],it) - unitOf(byStore[b],it); });
+    storeKeys.forEach(function(k){ var r = byStore[k]; h += '<tr><td>'+esc(k)+'</td><td class="r">'+fmtU(unitOf(r,it))+unitLabel(it)+'</td><td class="r note">'+esc(r.date)+'</td></tr>'; });
+    h += '</table></div>';
+    h += '<h2>履歴（タップで編集・削除）</h2><div class="card hist">';
+    rs.map(function(r,i){ return {r:r, i:i}; }).sort(function(a,b){ if(a.r.date!==b.r.date) return a.r.date<b.r.date?1:-1; return b.i-a.i; }).forEach(function(x){ var r = x.r;
+      h += '<div class="row" data-edit-rec="'+r.id+'" style="cursor:pointer;"><span><span class="badge '+(r.kind==="bought"?"bought":"seen")+'">'+(r.kind==="bought"?"買った":"見た・"+esc(r.source))+'</span>'+esc(r.store)+'<br><span class="note">'+esc(r.date)+' ・ '+r.vol+esc(it.unit)+' × '+r.qty+(r.cp?' ・ クーポン'+esc(r.cp):'')+(r.memo?' ・ '+esc(r.memo):'')+'</span></span><span style="text-align:right;">'+yen(r.total)+'円<br><span class="note">'+fmtU(unitOf(r,it))+unitLabel(it)+'</span></span></div>';
+    });
+    h += '</div>';
+  }
+  h += '<div class="card"><label class="flabel" style="margin-top:0;">手動の買いライン（'+unitLabel(it)+'）― 管理したい品だけ。空欄なら自動（最安）がライン</label><div class="addline" style="margin-top:0;"><input id="manualInput" type="number" inputmode="decimal" value="'+(it.manual==null?"":it.manual)+'" placeholder="例：85"><button class="iconbtn" id="manualSave" style="font-size:14px; padding:10px 16px;">設定</button></div></div>';
+  h += '<button class="btn sub" id="editItemBtn">品目を編集（名前・カテゴリ・条件・単位・基準分量）</button>';
+  h += '<button class="btn" id="delItemBtn" style="background:#fff; border:2px solid #b3261e; color:#b3261e;">この品目を削除（記録も全部消えます）</button>';
+  app.innerHTML = h;
+  document.getElementById("backBtn").addEventListener("click", function(){ view={name:"cat", cat:it.cat}; render(); });
+  document.getElementById("recBtn").addEventListener("click", function(){ openRecord(it.id); });
+  document.getElementById("lastOneToggle").addEventListener("change", function(e){ it.lastOne = e.target.checked; save(); render(); });
+  document.getElementById("manualSave").addEventListener("click", function(){
+    var v = document.getElementById("manualInput").value;
+    it.manual = (v==="" ? null : parseFloat(v)); save(); render();
+  });
+  app.querySelectorAll("[data-edit-rec]").forEach(function(el){ el.addEventListener("click", function(){ openRecEdit(el.getAttribute("data-edit-rec")); }); });
+  document.getElementById("editItemBtn").addEventListener("click", function(){ openItemSheet(it.cat, null, null, it); });
+  document.getElementById("delItemBtn").addEventListener("click", function(){
+    if(!confirm("品目「" + it.name + "」を削除しますか？\n価格記録 " + recsOf(it.id).length + " 件も全部消えます。")) return;
+    db.items = db.items.filter(function(x){ return x.id !== it.id; });
+    db.records = db.records.filter(function(r){ return r.item !== it.id; });
+    save(); view = {name:"cat", cat:it.cat}; render();
+  });
+}
+</script>
+<script>
+"use strict";
+/* ===== 価格記録シート ===== */
+var rec = {itemId:null, kind:"bought", source:"店頭", scope:"per", tax:"incl", couponMode:"none", couponTouched:false};
+function segWire(id, attr, cb){
+  var box = document.getElementById(id); if(!box) return;
+  box.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click", function(){
+      box.querySelectorAll("button").forEach(function(x){ x.classList.remove("on"); });
+      b.classList.add("on"); cb(b.getAttribute(attr));
+    });
+  });
+}
+function segSet(id, attr, val){
+  var box = document.getElementById(id); if(!box) return;
+  box.querySelectorAll("button").forEach(function(x){ x.classList.toggle("on", x.getAttribute(attr)===val); });
+}
+var recordSheet = document.getElementById("recordSheet");
+function openRecord(itemId){
+  var it = itemById(itemId); if(!it) return;
+  rec = {itemId:itemId, kind:"seen", source:"店頭", scope:"total", tax:"excl", couponMode:"none", couponTouched:false};
+  document.getElementById("recTitle").textContent = it.name + " の価格";
+  segSet("recKindSeg","data-k","seen"); segSet("recSourceSeg","data-s","店頭");
+  segSet("recScopeSeg","data-sc","total"); segSet("recTaxSeg","data-t","excl");
+  document.getElementById("recSourceSeg").classList.remove("hidden");
+  var rs = recsOf(itemId);
+  var stores = [];
+  db.records.forEach(function(r){ if(r.store && r.store!=="店名なし" && r.store!=="ドラッグユタカ" && stores.indexOf(r.store)<0) stores.push(r.store); });
+  if(stores.indexOf("楽天24")<0) stores.push("楽天24");
+  stores.sort(function(a,b){ return a.localeCompare(b, "ja"); });
+  var sel = document.getElementById("recStoreSel");
+  sel.innerHTML = '<option value="">選んでください</option>' + stores.map(function(s){ return '<option value="'+esc(s)+'">'+esc(s)+'</option>'; }).join("") + '<option value="__new__">＋ 新しい店舗名を入力</option>';
+  var lastStore = rs.length ? rs[rs.length-1].store : "";
+  sel.value = (lastStore && stores.indexOf(lastStore)>=0) ? lastStore : "";
+  document.getElementById("recStoreNew").value = "";
+  document.getElementById("recStoreNew").classList.add("hidden");
+  document.getElementById("recVolLabel").textContent = "分量（1個あたり・" + it.unit + "）";
+  document.getElementById("recVol").value = it.vol || "";
+  document.getElementById("recQty").value = 1;
+  document.getElementById("recPrice").value = "";
+  document.getElementById("recMemo").value = "";
+  segSet("recCouponSeg","data-cp","none");
+  document.getElementById("recCouponVal").value = "";
+  document.getElementById("recCouponValWrap").classList.add("hidden");
+  var c = catById(it.cat);
+  document.getElementById("taxNote").textContent = "税率はカテゴリから自動（" + (c.tax===8 ? "食品 8%" : "日用品・薬 10%") + "）。記録は税込で統一されます。";
+  updateRecMeta();
+  openSheetEl(recordSheet);
+}
+function recCalc(){
+  var it = itemById(rec.itemId); if(!it) return null;
+  var c = catById(it.cat);
+  var vol = parseFloat(document.getElementById("recVol").value);
+  var qty = parseFloat(document.getElementById("recQty").value);
+  var price = parseFloat(document.getElementById("recPrice").value);
+  if(!(vol>0) || !(qty>0) || !(price>0)) return null;
+  var totalRaw = (rec.scope==="per") ? price*qty : price;
+  var totalTax = (rec.tax==="excl") ? totalRaw*(1+c.tax/100) : totalRaw;
+  var cpVal = parseFloat(document.getElementById("recCouponVal").value);
+  var effective = totalTax; var cpApplied = "";
+  if(rec.couponMode==="pct" && cpVal>0){ effective = totalTax*(1-cpVal/100); cpApplied = cpVal + "%引き"; }
+  else if(rec.couponMode==="yen" && cpVal>0){ effective = Math.max(0, totalTax-cpVal); cpApplied = yen(cpVal) + "円引き"; }
+  return {vol:vol, qty:qty, total:Math.round(effective), unit: effective/(vol*qty)*baseOf(it), coupon:cpApplied};
+}
+function currentStore(){
+  var sel = document.getElementById("recStoreSel");
+  if(!sel) return "";
+  if(sel.value === "__new__") return document.getElementById("recStoreNew").value.trim();
+  return sel.value || "";
+}
+function updateRecMeta(){
+  var it = itemById(rec.itemId); if(!it) return;
+  var c = catById(it.cat);
+  var store = currentStore();
+  var autoNote = document.getElementById("couponAutoNote");
+  if(!rec.couponTouched){
+    if(store.indexOf("ユタカ")>=0 && c.coupon>0){
+      rec.couponMode = "pct";
+      document.getElementById("recCouponVal").value = c.coupon;
+      autoNote.textContent = "ユタカの定番クーポン（" + (c.coupon===20?"クスリ20%":"日用品15%") + "）を自動で入れています。違うクーポンの日は、その場で書き換えてください。";
+    } else {
+      rec.couponMode = "none";
+      autoNote.textContent = "";
+    }
+    segSet("recCouponSeg","data-cp", rec.couponMode);
+  } else if(rec.couponMode!=="none"){
+    autoNote.textContent = "";
+  }
+  document.getElementById("recCouponValWrap").classList.toggle("hidden", rec.couponMode==="none");
+  var pv = document.getElementById("recPreview");
+  var calc = recCalc();
+  if(!calc){ pv.className="preview first"; pv.innerHTML="金額を入れると、単位価格と最安との差が出ます。"; return; }
+  var m = minRec(it.id);
+  var head = "実質 <b>"+yen(calc.total)+"円</b>（税込"+(calc.coupon?"・クーポン"+calc.coupon+"後":"")+"）<br>単位価格 <b>"+fmtU(calc.unit)+unitLabel(it)+"</b>";
+  if(!m){ pv.className="preview first"; pv.innerHTML = head + '<br><span class="big">最初の記録です</span>'; return; }
+  var mu = unitOf(m, it);
+  var diffPer = (calc.unit-mu)/baseOf(it)*(calc.vol*calc.qty);
+  if(calc.unit <= mu){
+    pv.className="preview good";
+    pv.innerHTML = head + '<br><span class="big">'+(calc.unit < mu ? "最安更新！" : "最安と同額")+'</span><br>今までの最安は '+esc(m.store)+'（'+fmtU(mu)+unitLabel(it)+'）';
+  } else {
+    pv.className="preview over";
+    pv.innerHTML = head + '<br><span class="big">最安より +'+yen(diffPer)+'円</span>（この分量で買った場合の差）<br>最安は '+esc(m.store)+' ・ '+esc(m.date)+' ・ '+fmtU(mu)+unitLabel(it)+(m.kind==="seen"?" ・ 見た価格（"+esc(m.source)+"）":"");
+  }
+  if(it.manual !== null && it.manual !== undefined && it.manual !== ""){
+    pv.innerHTML += '<br>手動の買いライン：'+fmtU(it.manual)+unitLabel(it)+' → '+(calc.unit <= it.manual ? "ライン以下" : "ライン超え");
+  }
+}
+segWire("recKindSeg","data-k", function(v){ rec.kind=v; document.getElementById("recSourceSeg").classList.toggle("hidden", v!=="seen"); updateRecMeta(); });
+segWire("recSourceSeg","data-s", function(v){ rec.source=v; });
+segWire("recScopeSeg","data-sc", function(v){ rec.scope=v; updateRecMeta(); });
+segWire("recTaxSeg","data-t", function(v){ rec.tax=v; updateRecMeta(); });
+document.getElementById("recStoreSel").addEventListener("change", function(){
+  document.getElementById("recStoreNew").classList.toggle("hidden", this.value!=="__new__");
+  updateRecMeta();
+});
+["recStoreNew","recVol","recQty","recPrice"].forEach(function(id){
+  var el = document.getElementById(id); el.addEventListener("input", updateRecMeta); el.addEventListener("change", updateRecMeta);
+});
+segWire("recCouponSeg","data-cp", function(v){ rec.couponMode = v; rec.couponTouched = true; updateRecMeta(); });
+document.getElementById("recCouponVal").addEventListener("input", function(){ rec.couponTouched = true; updateRecMeta(); });
+document.getElementById("recCancel").addEventListener("click", function(){ recordSheet.classList.remove("open"); });
+document.getElementById("expDownload").addEventListener("click", downloadExp);
+document.getElementById("expCopy").addEventListener("click", function(){
+  var ta = document.getElementById("expText");
+  ta.focus(); ta.select();
+  var ok = false;
+  try{ ok = document.execCommand("copy"); }catch(e){}
+  if(!ok && navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(ta.value); ok = true; }
+  alert(ok ? "コピーしました。メモやドキュメントに貼って保存してください。" : "コピーできませんでした。テキストを長押しで全選択してコピーしてください。");
+});
+document.getElementById("expClose").addEventListener("click", function(){ document.getElementById("exportSheet").classList.remove("open"); });
+document.addEventListener("click", function(e){
+  if(e.target && e.target.id === "pasteImportBtn"){
+    document.getElementById("impText").value = "";
+    openSheetEl(document.getElementById("importSheet"));
+  }
+});
+document.getElementById("impCancel").addEventListener("click", function(){ document.getElementById("importSheet").classList.remove("open"); });
+document.addEventListener("focusout", function(){
+  setTimeout(function(){
+    document.querySelectorAll(".sheet.open .inner").forEach(function(el){
+      el.style.maxHeight = "92.01vh";
+      void el.offsetHeight;
+      el.style.maxHeight = "92vh";
+    });
+  }, 60);
+});
+document.getElementById("impDo").addEventListener("click", function(){
+  var text = document.getElementById("impText").value.trim();
+  if(!text){ alert("テキストを貼ってください。"); return; }
+  var brace = text.indexOf("{");
+  if(brace >= 0 && text.indexOf('"items"') > brace){
+    try{
+      var data = JSON.parse(text.slice(brace, text.lastIndexOf("}") + 1));
+      if(!data || !Array.isArray(data.items) || !Array.isArray(data.records) || !Array.isArray(data.shop)) throw new Error("bad format");
+      if(!confirm("読み込んだデータで今の内容を置き換えますか？（今の記録は上書きされます）")) return;
+      db = data; save(); document.getElementById("importSheet").classList.remove("open");
+      view = {name:"home"}; render();
+      alert("読み込みました。\n品目：" + data.items.length + " 件\n記録：" + data.records.length + " 件\n計算メモ：" + ((data.memos||[]).length) + " 件");
+    }catch(e){ alert("読み込めませんでした。バックアップのJSONかどうか確認してください。"); }
+  } else {
+    var res = importCSV(text);
+    save(); document.getElementById("importSheet").classList.remove("open");
+    view = {name:"home"}; render();
+    alert("CSV読み込み結果\n追加：" + res.added + " 件\n新しい品目：" + res.created + " 件\n重複でスキップ：" + res.skip + " 件\n読めなかった行：" + res.err + " 件");
+  }
+});
+recordSheet.addEventListener("click", function(e){ if(e.target===recordSheet) recordSheet.classList.remove("open"); });
+document.getElementById("recSave").addEventListener("click", function(){
+  var it = itemById(rec.itemId); var calc = recCalc();
+  if(!it || !calc){ alert("分量・個数・金額を入れてください。"); return; }
+  var store = currentStore();
+  if(!store){ alert("店舗名を選んでください。新しい店の場合は「＋ 新しい店舗名を入力」から店名を入れてください。"); return; }
+  db.records.push({id:"r"+Date.now(), item:it.id, date:todayStr(), store:store, kind:rec.kind, source:(rec.kind==="seen"? rec.source : "店頭"), vol:calc.vol, qty:calc.qty, total:calc.total, cp:calc.coupon || "", memo:document.getElementById("recMemo").value.trim()});
+  if(rec.kind==="bought" && it.lastOne) it.lastOne = false;
+  save(); recordSheet.classList.remove("open");
+  view = {name:"item", item:it.id}; render();
+});
+
+/* ===== 品目追加シート ===== */
+var itemSheet = document.getElementById("itemSheet");
+var itState = {promoteId:null, editId:null};
+var catSel = document.getElementById("itCat");
+catSel.innerHTML = CATS.map(function(c){ return '<option value="'+c.id+'">'+esc(c.name)+'</option>'; }).join("");
+function openItemSheet(catId, prefillName, promoteId, editItem){
+  itState = {promoteId:promoteId||null, editId: editItem ? editItem.id : null};
+  document.getElementById("itemSheetTitle").textContent = editItem ? "品目を編集" : (promoteId ? "価格管理に昇格" : "品目を追加");
+  document.getElementById("itName").value = editItem ? editItem.name : (prefillName || "");
+  if(editItem) catSel.value = editItem.cat; else if(catId) catSel.value = catId;
+  document.getElementById("itCond").value = editItem ? (editItem.cond || "") : "";
+  document.getElementById("itYomi").value = editItem ? (editItem.yomi || "") : "";
+  document.getElementById("itUnit").value = editItem ? editItem.unit : "個";
+  document.getElementById("itVol").value = editItem ? (editItem.vol || "") : "";
+  openSheetEl(itemSheet);
+}
+document.getElementById("itCancel").addEventListener("click", function(){ itemSheet.classList.remove("open"); });
+itemSheet.addEventListener("click", function(e){ if(e.target===itemSheet) itemSheet.classList.remove("open"); });
+document.getElementById("itSave").addEventListener("click", function(){
+  var name = document.getElementById("itName").value.trim();
+  if(!name){ alert("名前を入れてください。"); return; }
+  var vol = parseFloat(document.getElementById("itVol").value);
+  if(itState.editId){
+    var ex = itemById(itState.editId); if(!ex) return;
+    ex.name = name; ex.cat = catSel.value; ex.type = "B";
+    ex.unit = document.getElementById("itUnit").value; ex.vol = (vol>0?vol:ex.vol);
+    ex.cond = document.getElementById("itCond").value.trim();
+    ex.yomi = document.getElementById("itYomi").value.trim();
+    save(); itemSheet.classList.remove("open");
+    view = {name:"item", item:ex.id}; render();
+    return;
+  }
+  var newUnit = document.getElementById("itUnit").value;
+  var it = {id:"it"+Date.now(), name:name, cat:catSel.value, type:"B",
+    unit:newUnit, vol:(vol>0?vol:(newUnit==="個"?1:100)),
+    cond:document.getElementById("itCond").value.trim(), yomi:document.getElementById("itYomi").value.trim(), manual:null, lastOne:false};
+  db.items.push(it);
+  if(itState.promoteId){ db.shop = db.shop.filter(function(s){ return s.id !== itState.promoteId; }); }
+  save(); itemSheet.classList.remove("open");
+  view = {name:"item", item:it.id}; render();
+});
+
+/* ===== 単価ちょい計算（メモ） ===== */
+var calcSheet = document.getElementById("calcSheet");
+var calcState = {scope:"per", tax:"incl", rate:8, couponMode:"none"};
+var calcEditId = null;
+function openCalcSheet(editMemo){
+  calcEditId = editMemo ? editMemo.id : null;
+  calcState = {scope:"total", tax: editMemo ? "incl" : "excl", rate:8, couponMode:"none"};
+  document.getElementById("calcTitle").textContent = editMemo ? "計算メモを修正" : "単価ちょい計算";
+  document.getElementById("calcSave").textContent = editMemo ? "修正を保存" : "メモに残す";
+  document.getElementById("calcMemo").value = editMemo ? (editMemo.memo || "") : "";
+  document.getElementById("calcVol").value = editMemo ? editMemo.vol : "";
+  document.getElementById("calcUnit").value = editMemo ? editMemo.unit : "個";
+  document.getElementById("calcQty").value = editMemo ? editMemo.qty : 1;
+  document.getElementById("calcPrice").value = editMemo ? editMemo.total : "";
+  segSet("calcScopeSeg","data-cs",calcState.scope); segSet("calcTaxSeg","data-ct",calcState.tax);
+  segSet("calcRateSeg","data-cr","8"); segSet("calcCouponSeg","data-ccp","none");
+  document.getElementById("calcRateWrap").classList.add("hidden");
+  document.getElementById("calcCouponVal").value = "";
+  document.getElementById("calcCouponValWrap").classList.add("hidden");
+  calcUpdatePreview();
+  openSheetEl(calcSheet);
+}
+function calcCompute(){
+  var vol = parseFloat(document.getElementById("calcVol").value);
+  var qty = parseFloat(document.getElementById("calcQty").value);
+  var price = parseFloat(document.getElementById("calcPrice").value);
+  if(!(vol>0) || !(qty>0) || !(price>0)) return null;
+  var unit = document.getElementById("calcUnit").value;
+  var totalRaw = (calcState.scope==="per") ? price*qty : price;
+  var taxed = (calcState.tax==="excl") ? totalRaw*(1+calcState.rate/100) : totalRaw;
+  var cpVal = parseFloat(document.getElementById("calcCouponVal").value);
+  var effective = taxed; var cp = "";
+  if(calcState.couponMode==="pct" && cpVal>0){ effective = taxed*(1-cpVal/100); cp = cpVal + "%引き"; }
+  else if(calcState.couponMode==="yen" && cpVal>0){ effective = Math.max(0, taxed-cpVal); cp = yen(cpVal) + "円引き"; }
+  var base = baseOf({unit:unit});
+  return {vol:vol, qty:qty, unit:unit, base:base, total:Math.round(effective), unitPrice: effective/(vol*qty)*base, cp:cp};
+}
+function calcUpdatePreview(){
+  document.getElementById("calcCouponValWrap").classList.toggle("hidden", calcState.couponMode==="none");
+  document.getElementById("calcRateWrap").classList.toggle("hidden", calcState.tax!=="excl");
+  var pv = document.getElementById("calcPreview");
+  var c = calcCompute();
+  if(!c){ pv.className="preview first"; pv.innerHTML="分量と金額を入れると単価が出ます。"; return; }
+  pv.className="preview good";
+  pv.innerHTML = "実質 <b>"+yen(c.total)+"円</b>（税込"+(c.cp?"・クーポン"+c.cp+"後":"")+"）<br>単価 <b>"+fmtU(c.unitPrice)+"円/"+c.base+esc(c.unit)+"</b>";
+}
+segWire("calcScopeSeg","data-cs", function(v){ calcState.scope=v; calcUpdatePreview(); });
+segWire("calcTaxSeg","data-ct", function(v){ calcState.tax=v; calcUpdatePreview(); });
+segWire("calcRateSeg","data-cr", function(v){ calcState.rate=parseFloat(v); calcUpdatePreview(); });
+segWire("calcCouponSeg","data-ccp", function(v){ calcState.couponMode=v; calcUpdatePreview(); });
+["calcVol","calcQty","calcPrice","calcCouponVal"].forEach(function(id){
+  var el = document.getElementById(id); el.addEventListener("input", calcUpdatePreview); el.addEventListener("change", calcUpdatePreview);
+});
+document.getElementById("calcUnit").addEventListener("change", calcUpdatePreview);
+document.getElementById("calcCancel").addEventListener("click", function(){ calcSheet.classList.remove("open"); });
+calcSheet.addEventListener("click", function(e){ if(e.target===calcSheet) calcSheet.classList.remove("open"); });
+document.getElementById("calcSave").addEventListener("click", function(){
+  var c = calcCompute();
+  if(!c){ alert("分量・個数・金額を入れてください。"); return; }
+  if(!db.memos) db.memos = [];
+  if(calcEditId){
+    db.memos.forEach(function(m){
+      if(m.id===calcEditId){
+        m.memo = document.getElementById("calcMemo").value.trim();
+        m.unit = c.unit; m.base = c.base; m.vol = c.vol; m.qty = c.qty;
+        m.total = c.total; m.unitPrice = c.unitPrice; m.cp = c.cp;
+      }
+    });
+    calcEditId = null;
+  } else {
+    db.memos.push({id:"m"+Date.now(), date:todayStr(), memo:document.getElementById("calcMemo").value.trim(),
+      unit:c.unit, base:c.base, vol:c.vol, qty:c.qty, total:c.total, unitPrice:c.unitPrice, cp:c.cp});
+  }
+  save(); calcSheet.classList.remove("open");
+  view = {name:"home"}; render();
+});
+
+/* ===== 記録の編集・削除 ===== */
+db.records.forEach(function(r, i){ if(!r.id) r.id = "r" + i + "_" + (r.date || "") + "_" + (r.total || ""); });
+save();
+var editSheet = document.getElementById("editSheet");
+var edState = {id:null, kind:"bought", source:"店頭", couponMode:"none", tax:"incl", scope:"total"};
+function recById(id){ for(var i=0;i<db.records.length;i++) if(db.records[i].id===id) return db.records[i]; return null; }
+function openRecEdit(id){
+  var r = recById(id); if(!r) return;
+  edState = {id:id, kind:r.kind, source:r.source || "店頭", couponMode:"none", tax:"incl", scope:"total"};
+  segSet("edScopeSeg","data-esc","total");
+  segSet("edTaxSeg","data-et", "incl");
+  segSet("edKindSeg","data-ek", r.kind);
+  segSet("edSourceSeg","data-es", edState.source);
+  document.getElementById("edDate").value = r.date || "";
+  document.getElementById("edStore").value = r.store || "";
+  var edIt = itemById(r.item);
+  document.getElementById("edVolLabel").textContent = "分量（1個あたり・" + (edIt ? edIt.unit : "") + "）";
+  document.getElementById("edVol").value = r.vol;
+  document.getElementById("edQty").value = r.qty;
+  var mode = "none", val = "";
+  if(r.cp){
+    var mp = /^([0-9.]+)%引き$/.exec(r.cp);
+    var my = /^([0-9,]+)円引き$/.exec(r.cp);
+    if(mp){ mode = "pct"; val = mp[1]; }
+    else if(my){ mode = "yen"; val = my[1].replace(/,/g, ""); }
+  }
+  edState.couponMode = mode;
+  segSet("edCouponSeg","data-ecp", mode);
+  document.getElementById("edCouponVal").value = val;
+  var gross = r.total;
+  if(mode==="pct" && parseFloat(val)>0) gross = Math.round(r.total/(1-parseFloat(val)/100));
+  else if(mode==="yen" && parseFloat(val)>0) gross = r.total + parseFloat(val);
+  document.getElementById("edGross").value = gross;
+  document.getElementById("edMemo").value = r.memo || "";
+  edUpdatePreview();
+  openSheetEl(editSheet);
+}
+segWire("edKindSeg","data-ek", function(v){ edState.kind = v; });
+segWire("edSourceSeg","data-es", function(v){ edState.source = v; });
+function edCalc(){
+  var grossIn = parseFloat(document.getElementById("edGross").value);
+  var qtyIn = parseFloat(document.getElementById("edQty").value);
+  var gross = (edState.scope==="per" && qtyIn>0) ? grossIn*qtyIn : grossIn;
+  var val = parseFloat(document.getElementById("edCouponVal").value);
+  if(!(gross>0)) return null;
+  var r = recById(edState.id); var it = r ? itemById(r.item) : null; var cat = it ? catById(it.cat) : {tax:10};
+  var taxed = (edState.tax==="excl") ? gross*(1+cat.tax/100) : gross;
+  var total = taxed; var cp = "";
+  if(edState.couponMode==="pct" && val>0){ total = taxed*(1-val/100); cp = val + "%引き"; }
+  else if(edState.couponMode==="yen" && val>0){ total = Math.max(0, taxed-val); cp = yen(val) + "円引き"; }
+  return {total: Math.round(total), cp: cp, taxed: Math.round(taxed), taxRate: cat.tax, grossTotal: Math.round(gross), qty: qtyIn};
+}
+function edUpdatePreview(){
+  document.getElementById("edCouponValWrap").classList.toggle("hidden", edState.couponMode==="none");
+  var c = edCalc(); var info = document.getElementById("edCouponInfo");
+  if(!c){ info.textContent = ""; return; }
+  var head = (edState.scope==="per" && c.qty>0) ? "1個分 × " + c.qty + "個 ＝ 合計" + yen(c.grossTotal) + "円 → " : "";
+  head += (edState.tax==="excl") ? "税抜 → 税込（税率" + c.taxRate + "%）：" + yen(c.taxed) + "円 → " : "";
+  info.textContent = head + "実質金額（税込・クーポン後）：" + yen(c.total) + "円" + (c.cp ? "（クーポン" + c.cp + "）" : "");
+}
+segWire("edCouponSeg","data-ecp", function(v){ edState.couponMode = v; edUpdatePreview(); });
+segWire("edTaxSeg","data-et", function(v){ edState.tax = v; edUpdatePreview(); });
+segWire("edScopeSeg","data-esc", function(v){
+  if(v !== edState.scope){
+    var q = parseFloat(document.getElementById("edQty").value);
+    var g = parseFloat(document.getElementById("edGross").value);
+    if(q>0 && g>0) document.getElementById("edGross").value = Math.round(v==="per" ? g/q : g*q);
+    edState.scope = v;
+  }
+  edUpdatePreview();
+});
+["edGross","edCouponVal","edQty"].forEach(function(id){
+  document.getElementById(id).addEventListener("input", edUpdatePreview);
+});
+document.getElementById("edCancel").addEventListener("click", function(){ editSheet.classList.remove("open"); });
+editSheet.addEventListener("click", function(e){ if(e.target===editSheet) editSheet.classList.remove("open"); });
+document.getElementById("edSave").addEventListener("click", function(){
+  var r = recById(edState.id); if(!r) return;
+  var vol = parseFloat(document.getElementById("edVol").value);
+  var qty = parseFloat(document.getElementById("edQty").value);
+  var calc = edCalc();
+  if(!(vol>0) || !(qty>0) || !calc || !(calc.total>0)){ alert("分量・個数・金額を入れてください。"); return; }
+  r.kind = edState.kind; r.source = edState.source;
+  r.date = document.getElementById("edDate").value || r.date;
+  r.store = document.getElementById("edStore").value.trim() || r.store;
+  r.vol = vol; r.qty = qty; r.total = calc.total; r.cp = calc.cp;
+  r.memo = document.getElementById("edMemo").value.trim();
+  save(); editSheet.classList.remove("open"); render();
+});
+document.getElementById("edDelete").addEventListener("click", function(){
+  if(!confirm("この記録を削除しますか？")) return;
+  db.records = db.records.filter(function(r){ return r.id !== edState.id; });
+  save(); editSheet.classList.remove("open"); render();
+});
+
+/* 数値欄はカーソルを置いたら全選択して、そのまま打ち直せるようにする */
+document.addEventListener("focusin", function(e){
+  var t = e.target;
+  if(t && t.tagName==="INPUT" && t.type==="number"){
+    setTimeout(function(){ try{ t.select(); }catch(err){} }, 0);
+  }
+});
+render();
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(function(){}); }
+</script>
+</body>
+</html>
