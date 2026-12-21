@@ -1,0 +1,16 @@
+{
+  "name": "これ、買い？",
+  "short_name": "これ、買い？",
+  "description": "単位価格で最安と見比べる買い物メモ",
+  "lang": "ja",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#faf6f1",
+  "theme_color": "#c4552b",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
