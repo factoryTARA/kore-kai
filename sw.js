@@ -1,7 +1,7 @@
 // 最安値チェック サービスワーカー
 // アプリ本体を端末に保存して、オフラインでも開けるようにする。
 // 更新したら CACHE の数字を上げること。
-var CACHE = "saitei-v1";
+var CACHE = "saitei-v2";
 var FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(FILES); }).then(function(){ return self.skipWaiting(); }));
