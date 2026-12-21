@@ -10,9 +10,9 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root{
-    --bg:#faf6f1; --card:#ffffff; --ink:#2b2622; --muted:#8a7f74;
-    --accent:#a58fd0; --accent-soft:#fbe9df; --ok:#1d7a4f; --ok-soft:#e2f3ea;
-    --warn:#9a6a00; --warn-soft:#fdf0d3; --line:#e7ddd2; --radius:14px;
+    --bg:#f4f1fa; --card:#ffffff; --ink:#2b2622; --muted:#7d7590;
+    --accent:#a58fd0; --accent-soft:#ece5f7; --ok:#1d7a4f; --ok-soft:#e2f3ea;
+    --warn:#7a5ea8; --warn-soft:#efe8fa; --line:#e3ddf0; --radius:14px;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
   body{margin:0; font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink);}
@@ -22,11 +22,11 @@
   header .ver{font-size:11px; color:var(--muted);}
   h2{font-size:14px; color:var(--muted); margin:20px 2px 8px; letter-spacing:.04em;}
   .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px; margin-bottom:10px;}
-  .mustbuy{border:2px solid var(--accent); background:#fff8f4;}
+  .mustbuy{border:2px solid var(--accent); background:#f7f3fd;}
   .mustbuy .ttl{font-weight:700; color:var(--accent); font-size:15px; margin-bottom:6px;}
   .chiprow{display:flex; flex-wrap:wrap; gap:8px;}
   .jumpchip{font-family:inherit; color:var(--muted); background:#fff; border:1px solid var(--line); border-radius:999px; padding:6px 11px; font-size:13px; cursor:pointer;}
-  .chip{font-family:inherit; color:var(--ink); background:var(--accent-soft); border:1px solid #f0c9b4; border-radius:999px; padding:7px 12px; font-size:14px; cursor:pointer;}
+  .chip{font-family:inherit; color:var(--ink); background:var(--accent-soft); border:1px solid #d5c8ee; border-radius:999px; padding:7px 12px; font-size:14px; cursor:pointer;}
   .empty{color:var(--muted); font-size:13px;}
   .catgrid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
   .cat{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:16px 12px; font-size:16px; font-weight:600; cursor:pointer; text-align:center;}
@@ -38,14 +38,14 @@
   .minprice{text-align:right; white-space:nowrap;}
   .minprice .p{font-size:17px; font-weight:700;}
   .minprice .u{font-size:11px; color:var(--muted);}
-  .badge{display:inline-block; font-size:11px; border-radius:6px; padding:2px 7px; margin-right:5px; background:#efe9e2; color:#6d6156;}
+  .badge{display:inline-block; font-size:11px; border-radius:6px; padding:2px 7px; margin-right:5px; background:#efeaf6; color:#5f5675;}
   .badge.bought{background:var(--ok-soft); color:var(--ok);}
   .badge.seen{background:var(--warn-soft); color:var(--warn);}
   .badge.last{background:#d3e2f2; color:#2f5d8a; font-weight:700;}
   .badge.low{background:var(--ok-soft); color:var(--ok); font-weight:700;}
   button{font-family:inherit; cursor:pointer;}
   .btn{display:block; width:100%; border:none; border-radius:12px; padding:14px; font-size:16px; font-weight:700; background:var(--accent); color:#fff; margin:10px 0;}
-  .btn.sub{background:#efe9e2; color:var(--ink);}
+  .btn.sub{background:#efeaf6; color:var(--ink);}
   .btn.ghost{background:transparent; color:var(--muted); font-weight:400; font-size:13px; padding:8px;}
   .back{background:none; border:none; font-size:15px; color:var(--accent); padding:6px 0; font-weight:600;}
   .bigprice{font-size:30px; font-weight:800;}
@@ -60,7 +60,7 @@
   .shoprow:last-child{border-bottom:none;}
   .shoprow .txt{flex:1; font-size:15px;}
   .shoprow input[type=checkbox]{width:22px; height:22px; accent-color:var(--ok);}
-  .iconbtn{background:#efe9e2; border:none; border-radius:8px; padding:6px 10px; font-size:12px;}
+  .iconbtn{background:#efeaf6; border:none; border-radius:8px; padding:6px 10px; font-size:12px;}
   .memorow{padding:10px 0; border-bottom:1px solid var(--line);}
   .memorow:last-of-type{border-bottom:none;}
   .memotitle{font-weight:700; font-size:15px; line-height:1.5;}
@@ -72,7 +72,7 @@
   .draghandle{flex:none; font-size:20px; line-height:1; color:var(--mut); padding:10px 8px; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none;}
   .addline{display:flex; gap:8px; margin-top:10px;}
   .addline input{flex:1;}
-  input::placeholder,textarea::placeholder{color:#c6bba9; font-style:italic; opacity:1;}
+  input::placeholder,textarea::placeholder{color:#b8add0; font-style:italic; opacity:1;}
   input,select{font-family:inherit; font-size:16px; padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; width:100%;}
   .sheet input,.sheet select,.sheet textarea{touch-action:pan-y;}
   .sheet .inner *{touch-action:pan-y;}
@@ -84,7 +84,7 @@
   .preview{border-radius:12px; padding:13px 14px; margin-top:14px; font-size:15px; line-height:1.55;}
   .preview.good{background:var(--ok-soft);}
   .preview.over{background:var(--warn-soft);}
-  .preview.first{background:#efe9e2;}
+  .preview.first{background:#efeaf6;}
   .preview .big{font-size:19px; font-weight:800;}
   .sheet{position:fixed; inset:0; background:rgba(30,22,18,.45); display:none; z-index:30;}
   .sheet.open{display:block;}
@@ -98,7 +98,7 @@
   .toggleline{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 0;}
   .switch{position:relative; width:52px; height:30px; flex:none;}
   .switch input{opacity:0; width:100%; height:100%; position:absolute; margin:0; cursor:pointer;}
-  .switch .tr{position:absolute; inset:0; background:#d8cec2; border-radius:999px; transition:.15s; pointer-events:none;}
+  .switch .tr{position:absolute; inset:0; background:#d9d2ea; border-radius:999px; transition:.15s; pointer-events:none;}
   .switch .tr:after{content:""; position:absolute; width:24px; height:24px; border-radius:50%; background:#fff; top:3px; left:3px; transition:.15s;}
   .switch input:checked + .tr{background:var(--accent);}
   .switch input:checked + .tr:after{left:25px;}
@@ -223,7 +223,7 @@
   <div class="inner">
     <h2 id="expTitle">書き出し</h2>
     <div class="note" style="margin-bottom:8px;">下のボタンでダウンロードできます。ダウンロードが動かない環境では、「コピーする」で全文をコピーして、メモやドキュメントに貼って保存してください。</div>
-    <textarea id="expText" rows="10" readonly style="width:100%; font-size:12px; padding:8px; border:1px solid #d8d2c8; border-radius:8px; background:#fff;"></textarea>
+    <textarea id="expText" rows="10" readonly style="width:100%; font-size:12px; padding:8px; border:1px solid #d9d2ea; border-radius:8px; background:#fff;"></textarea>
     <div class="actions">
     <div class="btnrow">
     <button class="btn" id="expDownload">ダウンロードする</button>
@@ -239,7 +239,7 @@
   <div class="inner">
     <h2>貼り付けて読み込む</h2>
     <div class="note" style="margin-bottom:8px;">コピーで保存しておいたテキスト（バックアップのJSON、またはCSV）をここに貼ってください。JSONの場合は今の内容と置き換わり、CSVの場合は記録が追加されます。</div>
-    <textarea id="impText" rows="10" style="width:100%; font-size:12px; padding:8px; border:1px solid #d8d2c8; border-radius:8px; background:#fff;" placeholder="ここに貼り付け"></textarea>
+    <textarea id="impText" rows="10" style="width:100%; font-size:12px; padding:8px; border:1px solid #d9d2ea; border-radius:8px; background:#fff;" placeholder="ここに貼り付け"></textarea>
     <div class="actions">
     <div class="btnrow">
     <button class="btn" id="impDo">読み込む</button>
