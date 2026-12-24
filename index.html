@@ -339,6 +339,7 @@ var CATS = [
   {id:"seasoning", name:"調味料", coupon:0, tax:8},
   {id:"dry", name:"乾物・粉・油・だし", coupon:0, tax:8},
   {id:"daily", name:"日配", coupon:0, tax:8},
+  {id:"meatfish", name:"肉・魚", coupon:0, tax:8},
   {id:"drink", name:"ドリンク・汁物", coupon:0, tax:8},
   {id:"snack", name:"おやつ", coupon:0, tax:8},
   {id:"choco", name:"チョコ", coupon:0, tax:8},
@@ -392,7 +393,7 @@ function render(){
   if(key !== lastViewKey){ window.scrollTo(0,0); lastViewKey = key; }
 }
 function headerHtml(){
-  return '<header><h1>これ、買い？</h1><span class="ver">v1.52</span></header>';
+  return '<header><h1>これ、買い？</h1><span class="ver">v1.53</span></header>';
 }
 var expState = {text:"", filename:"", mime:"text/plain"};
 function showExport(text, filename, mime, title){
