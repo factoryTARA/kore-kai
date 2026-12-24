@@ -104,10 +104,12 @@
   .switch input:checked + .tr:after{left:25px;}
   .hidden{display:none;}
   footer{margin-top:26px; text-align:center;}
+  #homeBtn{position:fixed; right:16px; bottom:22px; z-index:40; border:none; border-radius:999px; padding:14px 20px; font-size:16px; font-weight:700; background:var(--accent); color:#fff; box-shadow:0 4px 14px rgba(90,70,140,.35); display:none;}
 </style>
 </head>
 <body>
 <div class="wrap" id="app"></div>
+<button id="homeBtn" type="button">⌂ ホーム</button>
 
 <!-- 価格記録シート -->
 <div class="sheet" id="recordSheet">
@@ -373,6 +375,7 @@ function openSheetEl(el){
 var view = {name:"home", cat:null, item:null};
 var suppressNavUntil = 0;
 var app = document.getElementById("app");
+document.getElementById("homeBtn").addEventListener("click", function(){ view={name:"home", cat:null, item:null}; render(); });
 
 var lastViewKey = "";
 function render(){
@@ -384,11 +387,12 @@ function render(){
   if(view.name==="home") renderHome();
   else if(view.name==="cat") renderCat();
   else if(view.name==="item") renderItem();
+  document.getElementById("homeBtn").style.display = (view.name==="home") ? "none" : "block";
   var key = view.name + ":" + (view.cat || view.item || "");
   if(key !== lastViewKey){ window.scrollTo(0,0); lastViewKey = key; }
 }
 function headerHtml(){
-  return '<header><h1>これ、買い？</h1><span class="ver">v1.51</span></header>';
+  return '<header><h1>これ、買い？</h1><span class="ver">v1.52</span></header>';
 }
 var expState = {text:"", filename:"", mime:"text/plain"};
 function showExport(text, filename, mime, title){
