@@ -396,7 +396,7 @@ function render(){
   if(key !== lastViewKey){ window.scrollTo(0,0); lastViewKey = key; }
 }
 function headerHtml(){
-  return '<header><h1>これ、買い？</h1><span class="ver">v1.54</span></header>';
+  return '<header><h1>これ、買い？</h1><span class="ver">v1.55</span></header>';
 }
 var expState = {text:"", filename:"", mime:"text/plain"};
 function showExport(text, filename, mime, title){
@@ -762,12 +762,15 @@ function renderItem(){
   h += '<div class="card"><div class="toggleline"><div><b>最後の1つを開けた</b><br><span class="note">オンにするとホームの「次回、必ず買う」に入る。買って記録すると自動でオフ。</span></div><label class="switch"><input type="checkbox" id="lastOneToggle" '+(it.lastOne?"checked":"")+'><span class="tr"></span></label></div></div>';
   var rs = recsOf(it.id);
   if(rs.length){
-    var byStore = {};
-    rs.forEach(function(r){ if(r.kind==="ref") return; if(!byStore[r.store] || unitOf(r,it) < unitOf(byStore[r.store],it)) byStore[r.store] = r; });
+    var byStore = {}, refByStore = {};
+    rs.forEach(function(r){ var box = r.kind==="ref" ? refByStore : byStore; if(!box[r.store] || unitOf(r,it) < unitOf(box[r.store],it)) box[r.store] = r; });
     h += '<h2>店別の最安</h2><div class="card"><table>';
     var storeKeys = Object.keys(byStore);
     storeKeys.sort(function(a,b){ return unitOf(byStore[a],it) - unitOf(byStore[b],it); });
     storeKeys.forEach(function(k){ var r = byStore[k]; h += '<tr><td>'+esc(k)+'</td><td class="r">'+fmtU(unitOf(r,it))+unitLabel(it)+'</td><td class="r note">'+esc(r.date)+'</td></tr>'; });
+    var refKeys = Object.keys(refByStore);
+    refKeys.sort(function(a,b){ return unitOf(refByStore[a],it) - unitOf(refByStore[b],it); });
+    refKeys.forEach(function(k){ var r = refByStore[k]; h += '<tr style="color:var(--muted);"><td><span class="badge ref">参考</span>'+esc(k)+'</td><td class="r">'+fmtU(unitOf(r,it))+unitLabel(it)+'</td><td class="r note">'+esc(r.date)+'</td></tr>'; });
     h += '</table></div>';
     h += '<h2>履歴（タップで編集・削除）</h2><div class="card hist">';
     rs.map(function(r,i){ return {r:r, i:i}; }).sort(function(a,b){ if(a.r.date!==b.r.date) return a.r.date<b.r.date?1:-1; return b.i-a.i; }).forEach(function(x){ var r = x.r;
