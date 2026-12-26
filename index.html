@@ -323,6 +323,15 @@
         <select id="itUnit"><option value="g">g</option><option value="ml">ml</option><option value="個">個</option><option value="kg">kg</option><option value="m">m</option></select></div>
       <div><label class="flabel">よくある分量（1個あたり）</label><input id="itVol" type="number" inputmode="decimal" placeholder="例：1490"></div>
     </div>
+    <div id="itMemoWrap" class="hidden">
+      <div class="note" style="margin-top:10px;">ちょい計算メモから移します。金額は保存済みの「税込・クーポン後の実質金額（全部の合計）」です。元の棚札価格や税・クーポンの内訳は保存されていないので、そのままの金額で最初の記録になります。店名を入れて、内容を確認してから登録してください。</div>
+      <label class="flabel">店舗（必須）</label>
+      <input id="itMemoStore" placeholder="店名">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div><label class="flabel">金額（実質・全部の合計）</label><input id="itMemoTotal" type="number" inputmode="numeric"></div>
+        <div><label class="flabel">個数</label><input id="itMemoQty" type="number" inputmode="numeric"></div>
+      </div>
+    </div>
     <div class="actions">
     <div class="btnrow">
     <button class="btn" id="itSave">登録</button>
@@ -396,7 +405,7 @@ function render(){
   if(key !== lastViewKey){ window.scrollTo(0,0); lastViewKey = key; }
 }
 function headerHtml(){
-  return '<header><h1>これ、買い？</h1><span class="ver">v1.55</span></header>';
+  return '<header><h1>これ、買い？</h1><span class="ver">v1.56</span></header>';
 }
 var expState = {text:"", filename:"", mime:"text/plain"};
 function showExport(text, filename, mime, title){
@@ -573,7 +582,7 @@ function renderHome(){
       return '<div class="memorow"><div class="memotitle">'+esc(m.memo||"（メモなし）")+'</div>'
         + '<div class="memometa"><span class="note">'+esc(m.date)+' ・ '+m.vol+esc(m.unit)+' × '+m.qty+' ・ '+yen(m.total)+'円'+(m.cp?' ・ クーポン'+esc(m.cp):'')+'</span>'
         + '<span class="memoprice">'+fmtU(m.unitPrice)+'<small>円/'+m.base+esc(m.unit)+'</small></span></div>'
-        + '<div class="memobtns"><button class="iconbtn" data-memo-edit="'+m.id+'">編集</button><button class="iconbtn" data-memo-delete="'+m.id+'" style="color:#b3261e;">削除</button></div></div>';
+        + '<div class="memobtns"><button class="iconbtn" data-memo-promote="'+m.id+'">本登録へ移す</button><button class="iconbtn" data-memo-edit="'+m.id+'">編集</button><button class="iconbtn" data-memo-delete="'+m.id+'" style="color:#b3261e;">削除</button></div></div>';
     }).join("");
     h += '<button class="btn sub" id="memoClearAll" style="color:#b3261e;">計算メモを全部消す</button>';
   } else { h += '<div class="empty">登録しない単価の計算とメモを、ここに一時的に残せる。判定には入らない。</div>'; }
@@ -631,6 +640,10 @@ function bindHome(){
   });
   var cob = document.getElementById("calcOpenBtn");
   if(cob) cob.addEventListener("click", function(){ openCalcSheet(); });
+  app.querySelectorAll("[data-memo-promote]").forEach(function(el){ el.addEventListener("click", function(){
+    var m = null; (db.memos||[]).forEach(function(x){ if(x.id===el.getAttribute("data-memo-promote")) m=x; });
+    if(m) openItemSheet(null, m.memo || "", null, null, m);
+  }); });
   app.querySelectorAll("[data-memo-edit]").forEach(function(el){ el.addEventListener("click", function(){
     var m = null; (db.memos||[]).forEach(function(x){ if(x.id===el.getAttribute("data-memo-edit")) m=x; });
     if(m) openCalcSheet(m);
@@ -985,15 +998,21 @@ var itemSheet = document.getElementById("itemSheet");
 var itState = {promoteId:null, editId:null};
 var catSel = document.getElementById("itCat");
 catSel.innerHTML = CATS.map(function(c){ return '<option value="'+c.id+'">'+esc(c.name)+'</option>'; }).join("");
-function openItemSheet(catId, prefillName, promoteId, editItem){
-  itState = {promoteId:promoteId||null, editId: editItem ? editItem.id : null};
-  document.getElementById("itemSheetTitle").textContent = editItem ? "品目を編集" : (promoteId ? "価格管理に昇格" : "品目を追加");
+function openItemSheet(catId, prefillName, promoteId, editItem, fromMemo){
+  itState = {promoteId:promoteId||null, editId: editItem ? editItem.id : null, memoId: fromMemo ? fromMemo.id : null, memoDate: fromMemo ? fromMemo.date : null, memoCp: fromMemo ? (fromMemo.cp||"") : ""};
+  document.getElementById("itemSheetTitle").textContent = editItem ? "品目を編集" : (fromMemo ? "本登録へ移す" : (promoteId ? "価格管理に昇格" : "品目を追加"));
   document.getElementById("itName").value = editItem ? editItem.name : (prefillName || "");
   if(editItem) catSel.value = editItem.cat; else if(catId) catSel.value = catId;
   document.getElementById("itCond").value = editItem ? (editItem.cond || "") : "";
   document.getElementById("itYomi").value = editItem ? (editItem.yomi || "") : "";
-  document.getElementById("itUnit").value = editItem ? editItem.unit : "個";
-  document.getElementById("itVol").value = editItem ? (editItem.vol || "") : "";
+  document.getElementById("itUnit").value = editItem ? editItem.unit : (fromMemo ? fromMemo.unit : "個");
+  document.getElementById("itVol").value = editItem ? (editItem.vol || "") : (fromMemo ? fromMemo.vol : "");
+  document.getElementById("itMemoWrap").classList.toggle("hidden", !fromMemo);
+  if(fromMemo){
+    document.getElementById("itMemoStore").value = "";
+    document.getElementById("itMemoTotal").value = fromMemo.total;
+    document.getElementById("itMemoQty").value = fromMemo.qty;
+  }
   openSheetEl(itemSheet);
 }
 document.getElementById("itCancel").addEventListener("click", function(){ itemSheet.classList.remove("open"); });
@@ -1016,6 +1035,19 @@ document.getElementById("itSave").addEventListener("click", function(){
   var it = {id:"it"+Date.now(), name:name, cat:catSel.value, type:"B",
     unit:newUnit, vol:(vol>0?vol:(newUnit==="個"?1:100)),
     cond:document.getElementById("itCond").value.trim(), yomi:document.getElementById("itYomi").value.trim(), manual:null, lastOne:false};
+  if(itState.memoId){
+    var mStore = document.getElementById("itMemoStore").value.trim();
+    var mTotal = parseFloat(document.getElementById("itMemoTotal").value);
+    var mQty = parseFloat(document.getElementById("itMemoQty").value);
+    if(!mStore){ alert("店舗を入れてください。"); return; }
+    if(!(mTotal>0) || !(mQty>0)){ alert("金額と個数を確認してください。"); return; }
+    db.items.push(it);
+    db.records.push({id:"r"+Date.now(), item:it.id, date:itState.memoDate || todayStr(), store:mStore, kind:"seen", source:"店頭", vol:it.vol, qty:mQty, total:Math.round(mTotal), cp:itState.memoCp || "", memo:""});
+    db.memos = (db.memos||[]).filter(function(m){ return m.id !== itState.memoId; });
+    save(); itemSheet.classList.remove("open");
+    view = {name:"item", item:it.id}; render();
+    return;
+  }
   db.items.push(it);
   if(itState.promoteId){ db.shop = db.shop.filter(function(s){ return s.id !== itState.promoteId; }); }
   save(); itemSheet.classList.remove("open");
