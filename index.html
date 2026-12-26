@@ -41,6 +41,7 @@
   .badge{display:inline-block; font-size:11px; border-radius:6px; padding:2px 7px; margin-right:5px; background:#efeaf6; color:#5f5675;}
   .badge.bought{background:var(--ok-soft); color:var(--ok);}
   .badge.seen{background:var(--warn-soft); color:var(--warn);}
+  .badge.ref{background:#e8e4f2; color:#6b5f8a;}
   .badge.last{background:#d3e2f2; color:#2f5d8a; font-weight:700;}
   .badge.low{background:var(--ok-soft); color:var(--ok); font-weight:700;}
   button{font-family:inherit; cursor:pointer;}
@@ -118,6 +119,7 @@
     <div class="seg" id="recKindSeg">
       <button data-k="bought" class="on green">買った</button>
       <button data-k="seen">見ただけ</button>
+      <button data-k="ref">参考</button>
     </div>
     <div class="seg hidden" id="recSourceSeg" style="margin-top:8px;">
       <button data-s="店頭" class="on">店頭で見た</button>
@@ -172,6 +174,7 @@
     <div class="seg" id="edKindSeg">
       <button data-ek="bought" class="on">買った</button>
       <button data-ek="seen">見ただけ</button>
+      <button data-ek="ref">参考</button>
     </div>
     <div class="seg" id="edSourceSeg" style="margin-top:8px;">
       <button data-es="店頭" class="on">店頭</button>
@@ -359,7 +362,7 @@ function baseOf(it){ if(!it) return 100; if(it.unit==="個" || it.unit==="kg") r
 function unitOf(r, it){ return r.total / (r.vol * r.qty) * baseOf(it); }
 function unitLabel(it){ return "円/" + baseOf(it) + (it ? it.unit : ""); }
 function minRec(id){
-  var rs = recsOf(id); if(!rs.length) return null;
+  var rs = recsOf(id).filter(function(r){ return r.kind!=="ref"; }); if(!rs.length) return null;
   var it0 = itemById(id); var m = rs[0]; for(var i=1;i<rs.length;i++) if(unitOf(rs[i], it0) < unitOf(m, it0)) m = rs[i];
   return m;
 }
@@ -393,7 +396,7 @@ function render(){
   if(key !== lastViewKey){ window.scrollTo(0,0); lastViewKey = key; }
 }
 function headerHtml(){
-  return '<header><h1>これ、買い？</h1><span class="ver">v1.53</span></header>';
+  return '<header><h1>これ、買い？</h1><span class="ver">v1.54</span></header>';
 }
 var expState = {text:"", filename:"", mime:"text/plain"};
 function showExport(text, filename, mime, title){
@@ -415,7 +418,7 @@ function exportCSV(){
   var rows = [["日付","品目名","カテゴリ","単位","条件","分量","個数","金額","店舗","種別","見た場所","クーポン","メモ","よみ"]];
   db.records.slice().sort(function(a,b){ return a.date<b.date? -1 : 1; }).forEach(function(r){
     var it = itemById(r.item); if(!it) return; var c = catById(it.cat);
-    rows.push([r.date, it.name, c?c.name:"", it.unit, it.cond||"", r.vol, r.qty, r.total, r.store, r.kind==="bought" ? "買った" : "見ただけ", r.source||"", r.cp||"", r.memo||"", it.yomi||""]);
+    rows.push([r.date, it.name, c?c.name:"", it.unit, it.cond||"", r.vol, r.qty, r.total, r.store, r.kind==="bought" ? "買った" : (r.kind==="ref" ? "参考" : "見ただけ"), r.source||"", r.cp||"", r.memo||"", it.yomi||""]);
   });
   var text = "\uFEFF" + rows.map(function(row){ return row.map(csvEsc).join(","); }).join("\r\n");
   showExport(text, "saitei-records-" + todayStr() + ".csv", "text/csv", "CSV書き出し（Excel用）");
@@ -451,7 +454,7 @@ function importCSV(text){
       var qty = parseFloat(col(r,"個数",6)) || 1;
       var total = parseFloat(col(r,"金額",7));
       var store = col(r,"店舗",8);
-      var kind = col(r,"種別",9)==="買った" ? "bought" : "seen";
+      var kind = col(r,"種別",9)==="買った" ? "bought" : (col(r,"種別",9)==="参考" ? "ref" : "seen");
       var source = col(r,"見た場所",10) || "店頭"; if(["店頭","広告","ネット"].indexOf(source)<0) source = "店頭";
       var cp = col(r,"クーポン",11);
       var memo = col(r,"メモ",12);
@@ -511,9 +514,11 @@ function fillStore(){
   db.items.forEach(function(it){
     var rs = recsOf(it.id).filter(function(r){ return r.store===homeStore; });
     if(!rs.length) return;
-    var best = rs[0]; rs.forEach(function(r){ if(unitOf(r,it) < unitOf(best,it)) best = r; });
+    var nonRef = rs.filter(function(r){ return r.kind!=="ref"; });
+    var pool = nonRef.length ? nonRef : rs;
+    var best = pool[0]; pool.forEach(function(r){ if(unitOf(r,it) < unitOf(best,it)) best = r; });
     var m = minRec(it.id);
-    rows.push({it:it, r:best, low: m && Math.abs(unitOf(best,it)-unitOf(m,it))<0.0001});
+    rows.push({it:it, r:best, low: best.kind!=="ref" && m && Math.abs(unitOf(best,it)-unitOf(m,it))<0.0001});
   });
   if(!rows.length){ box.innerHTML = '<div class="empty" style="margin-top:8px;">この店の記録はないよ。</div>'; return; }
   rows.sort(function(a,b){
@@ -579,7 +584,7 @@ function renderHome(){
     h += '<div class="card hist">';
     recent.forEach(function(r){
       var it = itemById(r.item); if(!it) return;
-      h += '<div class="row"><span><span class="badge '+(r.kind==="bought"?"bought":"seen")+'">'+(r.kind==="bought"?"買った":"見た")+'</span>'+esc(it.name)+'<br><span class="note">'+esc(r.store)+' ・ '+esc(r.date)+'</span></span><span style="text-align:right;">'+yen(r.total)+'円<br><span class="note">'+fmtU(unitOf(r,it))+unitLabel(it)+'</span></span></div>';
+      h += '<div class="row"><span><span class="badge '+(r.kind==="bought"?"bought":(r.kind==="ref"?"ref":"seen"))+'">'+(r.kind==="bought"?"買った":(r.kind==="ref"?"参考":"見た"))+'</span>'+esc(it.name)+'<br><span class="note">'+esc(r.store)+' ・ '+esc(r.date)+'</span></span><span style="text-align:right;">'+yen(r.total)+'円<br><span class="note">'+fmtU(unitOf(r,it))+unitLabel(it)+'</span></span></div>';
     });
     h += '</div>';
   } else { h += '<div class="card empty">まだ記録がない。</div>'; }
@@ -758,7 +763,7 @@ function renderItem(){
   var rs = recsOf(it.id);
   if(rs.length){
     var byStore = {};
-    rs.forEach(function(r){ if(!byStore[r.store] || unitOf(r,it) < unitOf(byStore[r.store],it)) byStore[r.store] = r; });
+    rs.forEach(function(r){ if(r.kind==="ref") return; if(!byStore[r.store] || unitOf(r,it) < unitOf(byStore[r.store],it)) byStore[r.store] = r; });
     h += '<h2>店別の最安</h2><div class="card"><table>';
     var storeKeys = Object.keys(byStore);
     storeKeys.sort(function(a,b){ return unitOf(byStore[a],it) - unitOf(byStore[b],it); });
@@ -766,7 +771,7 @@ function renderItem(){
     h += '</table></div>';
     h += '<h2>履歴（タップで編集・削除）</h2><div class="card hist">';
     rs.map(function(r,i){ return {r:r, i:i}; }).sort(function(a,b){ if(a.r.date!==b.r.date) return a.r.date<b.r.date?1:-1; return b.i-a.i; }).forEach(function(x){ var r = x.r;
-      h += '<div class="row" data-edit-rec="'+r.id+'" style="cursor:pointer;"><span><span class="badge '+(r.kind==="bought"?"bought":"seen")+'">'+(r.kind==="bought"?"買った":"見た・"+esc(r.source))+'</span>'+esc(r.store)+'<br><span class="note">'+esc(r.date)+' ・ '+r.vol+esc(it.unit)+' × '+r.qty+(r.cp?' ・ クーポン'+esc(r.cp):'')+(r.memo?' ・ '+esc(r.memo):'')+'</span></span><span style="text-align:right;">'+yen(r.total)+'円<br><span class="note">'+fmtU(unitOf(r,it))+unitLabel(it)+'</span></span></div>';
+      h += '<div class="row" data-edit-rec="'+r.id+'" style="cursor:pointer;"><span><span class="badge '+(r.kind==="bought"?"bought":(r.kind==="ref"?"ref":"seen"))+'">'+(r.kind==="bought"?"買った":(r.kind==="ref"?"参考":"見た・"+esc(r.source)))+'</span>'+esc(r.store)+'<br><span class="note">'+esc(r.date)+' ・ '+r.vol+esc(it.unit)+' × '+r.qty+(r.cp?' ・ クーポン'+esc(r.cp):'')+(r.memo?' ・ '+esc(r.memo):'')+'</span></span><span style="text-align:right;">'+yen(r.total)+'円<br><span class="note">'+fmtU(unitOf(r,it))+unitLabel(it)+'</span></span></div>';
     });
     h += '</div>';
   }
@@ -885,6 +890,7 @@ function updateRecMeta(){
   if(!calc){ pv.className="preview first"; pv.innerHTML="金額を入れると、単位価格と最安との差が出ます。"; return; }
   var m = minRec(it.id);
   var head = "実質 <b>"+yen(calc.total)+"円</b>（税込"+(calc.coupon?"・クーポン"+calc.coupon+"後":"")+"）<br>単位価格 <b>"+fmtU(calc.unit)+unitLabel(it)+"</b>";
+  if(rec.kind==="ref"){ pv.className="preview first"; pv.innerHTML = head + '<br><span class="big">参考として記録（最安には入りません）</span>' + (m ? '<br>今の最安は '+esc(m.store)+'（'+fmtU(unitOf(m,it))+unitLabel(it)+'）' : ''); return; }
   if(!m){ pv.className="preview first"; pv.innerHTML = head + '<br><span class="big">最初の記録です</span>'; return; }
   var mu = unitOf(m, it);
   var diffPer = (calc.unit-mu)/baseOf(it)*(calc.vol*calc.qty);
